@@ -1,0 +1,79 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+bin/
+obj/
+[Bb]uild/
+[Ll]og/
+
+# MAUI platform-specific build folders
+**/Platforms/Android/bin/
+**/Platforms/Android/obj/
+**/Platforms/iOS/bin/
+**/Platforms/iOS/obj/
+**/Platforms/MacCatalyst/bin/
+**/Platforms/MacCatalyst/obj/
+**/Platforms/Windows/bin/
+**/Platforms/Windows/obj/
+
+# MAUI generated resources
+Resources/Raw/*.zip
+Resources/Raw/*.aab
+Resources/Raw/*.apk
+
+# Device-specific files
+*.apk
+*.aab
+*.ipa
+
+# Auto-generated files
+*.cache
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+
+# User-specific project settings
+*.csproj.user
+*.pubxml.user
+
+# NuGet
+*.nupkg
+.nuget/
+packages/
+project.lock.json
+project.fragment.lock.json
+
+# DotNet tools
+.dotnet/
+
+# Temporary files
+*.tmp
+*.temp
+
+# macOS
+.DS_Store
+*.dmg
+
+# Windows
+Thumbs.db
+
+# JetBrains Rider
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# MAUI Hot Reload
+.maui-hotreload/
+
+# Local secrets
+secrets.json
