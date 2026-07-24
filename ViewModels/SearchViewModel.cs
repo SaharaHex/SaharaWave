@@ -81,7 +81,10 @@ public class SearchViewModel : BindableObject
 
         // Append results to observable collection
         foreach (var station in results)
+        {
+            Console.WriteLine($"Search '{_query}' page {_page} returned {results.Count} stations");
             Stations.Add(station);
+        }
 
         // Advance pagination index
         _page++;

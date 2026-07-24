@@ -11,7 +11,6 @@ public partial class SearchPage : ContentPage
     public SearchPage()
     {
         InitializeComponent();
-
         // Bind the page UI to the SearchViewModel
         BindingContext = _vm;
     }
@@ -25,16 +24,8 @@ public partial class SearchPage : ContentPage
             _vm.Stations.Clear();
             return;
         }
-
         // Perform a trimmed search query
         await _vm.StartSearchAsync(e.NewTextValue.Trim());
-    }
-
-    // Fired when the CollectionView reaches the remaining-items threshold
-    // Used for infinite scrolling / pagination
-    private void OnRemainingItemsThresholdReached(object sender, EventArgs e)
-    {
-        _vm.LoadMoreCommand.Execute(null);
     }
 
     // Triggered when a station is selected from the list
@@ -52,20 +43,17 @@ public partial class SearchPage : ContentPage
     private void OnBorderLoaded(object sender, EventArgs e)
     {
 #if WINDOWS || MACCATALYST
-            if (sender is Border border)
+        if (sender is Border border)
+        {
+            // Prevent adding duplicate gesture recognizers
+            if (!border.GestureRecognizers.OfType<PointerGestureRecognizer>().Any())
             {
-                // Prevent adding duplicate gesture recognizers
-                if (!border.GestureRecognizers.OfType<PointerGestureRecognizer>().Any())
-                {
-                    var pointer = new PointerGestureRecognizer();
-
-                    // Register hover enter/exit events
-                    pointer.PointerEntered += OnItemPointerEntered;
-                    pointer.PointerExited += OnItemPointerExited;
-
-                    border.GestureRecognizers.Add(pointer);
-                }
+                var pointer = new PointerGestureRecognizer();
+                pointer.PointerEntered += OnItemPointerEntered;
+                pointer.PointerExited += OnItemPointerExited;
+                border.GestureRecognizers.Add(pointer);
             }
+        }
 #endif
     }
 

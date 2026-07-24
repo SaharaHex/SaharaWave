@@ -1,33 +1,139 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SaharaWave.ViewModels"
              x:Class="SaharaWave.Pages.PlayerPage"
              Title="Now Playing">
 
-    <VerticalStackLayout Padding="20" Spacing="20">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="24">
 
-        <Label x:Name="StationName"
-               FontSize="24"
-               HorizontalOptions="Center" />
+            <!-- Playback Controls -->
+            <VerticalStackLayout Spacing="16" Margin="0,30">
 
-        <!-- Pause / Resume -->
-        <Button x:Name="PlayPauseButton"
-                Text="Pause"
-                FontSize="18"
-                Clicked="OnPlayPauseClicked"
-                HorizontalOptions="Center" />
+                <Label x:Name="StationName"
+                       FontSize="24"
+                       HorizontalOptions="Center" />
 
-        <!-- Volume -->
-        <Slider x:Name="VolumeSlider"
-                Minimum="0"
-                Maximum="100"
-                Value="70"
-                ValueChanged="OnVolumeChanged" />
+                <!-- Pause / Resume -->
+                <Button x:Name="PlayPauseButton"
+                        Text="Pause"
+                        FontSize="18"
+                        Clicked="OnPlayPauseClicked"
+                        HorizontalOptions="Center" />
 
-        <Label x:Name="VolumeLabel"
-               Text="Volume: 70"
-               HorizontalOptions="Center" />
+                <!-- Volume -->
+                <Slider x:Name="VolumeSlider"
+                        Minimum="0"
+                        Maximum="100"
+                        Value="70"
+                        ValueChanged="OnVolumeChanged" />
 
-    </VerticalStackLayout>
+                <Label x:Name="VolumeLabel"
+                       Text="Volume: 70"
+                       HorizontalOptions="Center" />
+
+                <!-- Normalize -->
+                <Button x:Name="NormalizeButton"
+                        Text="Normalization: ON"
+                        FontSize="18"
+                        Clicked="OnNormalizeClicked"
+                        HorizontalOptions="Center" />
+
+            </VerticalStackLayout>
+
+            <!-- Station Title -->
+            <Label Text="🎧 Station"
+                   FontSize="18"
+                   TextColor="#555" />
+
+            <Label Text="{Binding Name}"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   TextColor="#222" />
+
+            <!-- Favicon -->
+            <Image Source="{Binding Favicon}"
+                   HeightRequest="64"
+                   WidthRequest="64"
+                   Aspect="AspectFit"
+                   HorizontalOptions="Center"
+                   Margin="0,10" />
+
+            <!-- Country -->
+            <Label Text="📍 Country"
+                   FontSize="18"
+                   TextColor="#555" />
+
+            <Label Text="{Binding DisplayLocation}"
+                   FontSize="20"
+                   TextColor="#333" />
+
+            <!-- Language -->
+            <Label Text="🗣️ Language"
+                   FontSize="18"
+                   TextColor="#555" />
+
+            <Label Text="{Binding Language}"
+                   FontSize="20"
+                   TextColor="#333" />
+
+            <!-- Tags -->
+            <Label Text="🏷️ Tags"
+                   FontSize="18"
+                   TextColor="#555" />
+
+            <Label Text="{Binding DisplayTags}"
+                   FontSize="20"
+                   TextColor="#333" />
+
+            <!-- Codec + Bitrate -->
+            <Label Text="🔊 Audio"
+                   FontSize="18"
+                   TextColor="#555" />
+
+            <Label Text="{Binding DisplayCodec}"
+                   FontSize="20"
+                   TextColor="#333" />
+
+            <Label Text="{Binding DisplayBitrate}"
+                   FontSize="20"
+                   TextColor="#333" />
+
+            <!-- Popularity -->
+            <Label Text="📈 Popularity"
+                   FontSize="18"
+                   TextColor="#555" />
+
+            <Label Text="{Binding Votes, StringFormat='Votes: {0}'}"
+                   FontSize="20"
+                   TextColor="#333" />
+
+            <Label Text="{Binding Clickcount, StringFormat='Clicks: {0}'}"
+                   FontSize="20"
+                   TextColor="#333" />
+
+            <!-- Stream Status -->
+            <Label Text="🩺 Stream Status"
+                   FontSize="18"
+                   TextColor="#555" />
+
+            <Label Text="{Binding IsStreamWorking, Converter={StaticResource BoolToStatusConverter}}"
+                   FontSize="20"
+                   TextColor="#333" />
+
+            <!-- Homepage -->
+            <Label Text="🌐 Website"
+                   FontSize="18"
+                   TextColor="#555" />
+
+            <Label Text="{Binding Homepage}"
+                   FontSize="20"
+                   TextColor="#0066CC"
+                   TextDecorations="Underline" />
+
+        </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>
+    

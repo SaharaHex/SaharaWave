@@ -1,5 +1,6 @@
-﻿using System.Net.Http.Json;
-using SaharaWave.Models;
+﻿using SaharaWave.Models;
+using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace SaharaWave.Services;
 
@@ -10,6 +11,12 @@ public class RadioBrowserService
     {
         Timeout = TimeSpan.FromSeconds(10)
     };
+
+    public RadioBrowserService()
+    {
+        // Radio Browser requires a meaningful User-Agent
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd("SaharaWave/1.0 (https://saharahex.uk)");
+    }
 
     // List of RadioBrowser API mirrors for redundancy and failover
     private readonly string[] MIRRORS =
@@ -43,16 +50,25 @@ public class RadioBrowserService
                 try
                 {
                     var fullUrl = $"{url}?{await query.ReadAsStringAsync()}";
+                    Console.WriteLine($"Requesting: {fullUrl}");
+
+                    var options = new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    };
 
                     // Attempt to fetch and deserialize JSON into RadioStation list
-                    var result = await _http.GetFromJsonAsync<List<RadioStation>>(fullUrl);
+                    var result = await _http.GetFromJsonAsync<List<RadioStation>>(fullUrl, options);
 
-                    if (result != null)
+                    if (result != null && result.Count > 0)
+                    {
+                        Console.WriteLine($"Got {result.Count} stations from {url}");
                         return result;
+                    }
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // Swallow errors and continue to next attempt/mirror
+                    Console.WriteLine($"RadioBrowser error on {url}: {ex.Message}");
                 }
             }
         }
