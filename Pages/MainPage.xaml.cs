@@ -1,14 +1,11 @@
-﻿using SaharaWave.Models;
-using SaharaWave.PageModels;
+﻿namespace SaharaWave.Pages;
 
-namespace SaharaWave.Pages
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+
+    public MainPage()
     {
-        public MainPage(MainPageModel model)
-        {
-            InitializeComponent();
-            BindingContext = model;
-        }
+        InitializeComponent();
     }
+
 }

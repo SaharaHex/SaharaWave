@@ -1,5 +1,3 @@
 <Solution>
-  <Project Path="SaharaWave.csproj">
-    <Deploy Solution="Debug|*" />
-  </Project>
+  <Project Path="SaharaWave.csproj" />
 </Solution>

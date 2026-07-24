@@ -1,26 +1,73 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="SaharaWave.Pages.SearchPage"
-             Title="Search Stations">
-    <VerticalStackLayout Padding="20" Spacing="16">
+<ContentPage
+    x:Class="SaharaWave.Pages.SearchPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:SaharaWave.Models"
+    xmlns:vm="clr-namespace:SaharaWave.ViewModels"
+    Title="Search Stations"
+    x:DataType="vm:SearchViewModel"
+    BackgroundColor="White">
 
-        <Entry x:Name="SearchEntry"
-               Placeholder="Search for a radio station..."
-               TextChanged="OnSearchTextChanged" />
+    <Grid Padding="20" RowDefinitions="Auto,*" RowSpacing="16">
 
-        <CollectionView x:Name="StationsList"
-                        SelectionMode="Single"
-                        SelectionChanged="OnStationSelected">
+        <!-- Search box -->
+        <Entry
+            Grid.Row="0"
+            x:Name="SearchEntry"
+            Placeholder="Search for a radio station..."
+            TextChanged="OnSearchTextChanged"
+            BackgroundColor="#F5F5F5"
+            TextColor="Black"
+            PlaceholderColor="#888"
+            HeightRequest="44"
+            />
+
+        <!-- Infinite scrolling CollectionView -->
+        <CollectionView
+            x:Name="StationsList"
+            Grid.Row="1"
+            ItemsSource="{Binding Stations}"
+            RemainingItemsThreshold="3"
+            RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}"
+            SelectionMode="Single"
+            SelectionChanged="OnStationSelected">
+
             <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <Frame Padding="12" Margin="4" BorderColor="#888">
-                        <Label Text="{Binding name}" FontSize="18"/>
-                    </Frame>
+                <DataTemplate x:DataType="models:RadioStation">
+                    <Border
+                        x:Name="StationBorder"
+                        Margin="0,6"
+                        Padding="12"
+                        Stroke="#DDD"
+                        StrokeThickness="1"
+                        BackgroundColor="White"
+                        Loaded="OnBorderLoaded">
+
+                        <VerticalStackLayout Spacing="4">
+
+                            <Label
+                                FontSize="18"
+                                Text="{Binding name}"
+                                TextColor="Black" />
+
+                            <Label
+                                FontSize="14"
+                                Text="{Binding country}"
+                                TextColor="#666" />
+
+                            <Label
+                                FontSize="12"
+                                Text="{Binding bitrate, StringFormat='Bitrate: {0} kbps'}"
+                                TextColor="#999" />
+
+                        </VerticalStackLayout>
+
+                    </Border>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
-    </VerticalStackLayout>
+    </Grid>
 
 </ContentPage>

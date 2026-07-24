@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SaharaWave.Pages.PlayerPage"
+             Title="Now Playing">
+
+    <VerticalStackLayout Padding="20" Spacing="20">
+
+        <Label x:Name="StationName"
+               FontSize="24"
+               HorizontalOptions="Center" />
+
+        <!-- Pause / Resume -->
+        <Button x:Name="PlayPauseButton"
+                Text="Pause"
+                FontSize="18"
+                Clicked="OnPlayPauseClicked"
+                HorizontalOptions="Center" />
+
+        <!-- Volume -->
+        <Slider x:Name="VolumeSlider"
+                Minimum="0"
+                Maximum="100"
+                Value="70"
+                ValueChanged="OnVolumeChanged" />
+
+        <Label x:Name="VolumeLabel"
+               Text="Volume: 70"
+               HorizontalOptions="Center" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

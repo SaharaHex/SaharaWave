@@ -1,54 +1,91 @@
-using System.Net.Http.Json;
+using SaharaWave.ViewModels;
+using SaharaWave.Models;
 
 namespace SaharaWave.Pages;
 
 public partial class SearchPage : ContentPage
 {
-    private readonly HttpClient _http = new HttpClient
-    {
-        BaseAddress = new Uri("https://de1.api.radio-browser.info")
-    };
+    // ViewModel instance that handles search logic and station data
+    private readonly SearchViewModel _vm = new();
 
     public SearchPage()
     {
         InitializeComponent();
+
+        // Bind the page UI to the SearchViewModel
+        BindingContext = _vm;
     }
 
+    // Triggered whenever the search text changes
     private async void OnSearchTextChanged(object sender, TextChangedEventArgs e)
     {
+        // If the search box is empty, clear results immediately
         if (string.IsNullOrWhiteSpace(e.NewTextValue))
         {
-            StationsList.ItemsSource = null;
+            _vm.Stations.Clear();
             return;
         }
 
-        var query = e.NewTextValue.Trim();
-
-        try
-        {
-            var stations = await _http.GetFromJsonAsync<List<RadioStation>>(
-                $"/json/stations/search?name={Uri.EscapeDataString(query)}");
-
-            StationsList.ItemsSource = stations;
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlertAsync("Error", ex.Message, "OK");
-        }
+        // Perform a trimmed search query
+        await _vm.StartSearchAsync(e.NewTextValue.Trim());
     }
 
+    // Fired when the CollectionView reaches the remaining-items threshold
+    // Used for infinite scrolling / pagination
+    private void OnRemainingItemsThresholdReached(object sender, EventArgs e)
+    {
+        _vm.LoadMoreCommand.Execute(null);
+    }
+
+    // Triggered when a station is selected from the list
     private async void OnStationSelected(object sender, SelectionChangedEventArgs e)
     {
+        // Ensure a valid station is selected
         if (e.CurrentSelection.FirstOrDefault() is RadioStation station)
         {
-            await DisplayAlertAsync("Selected", station.url_resolved, "OK");
+            // Navigate to the player page for the selected station
+            await Navigation.PushAsync(new PlayerPage(station));
         }
     }
 
-}
+    // Adds pointer hover effects on desktop platforms (Windows / MacCatalyst)
+    private void OnBorderLoaded(object sender, EventArgs e)
+    {
+#if WINDOWS || MACCATALYST
+            if (sender is Border border)
+            {
+                // Prevent adding duplicate gesture recognizers
+                if (!border.GestureRecognizers.OfType<PointerGestureRecognizer>().Any())
+                {
+                    var pointer = new PointerGestureRecognizer();
 
-public class RadioStation
-{
-    public string? name { get; set; }
-    public string? url_resolved { get; set; }
+                    // Register hover enter/exit events
+                    pointer.PointerEntered += OnItemPointerEntered;
+                    pointer.PointerExited += OnItemPointerExited;
+
+                    border.GestureRecognizers.Add(pointer);
+                }
+            }
+#endif
+    }
+
+    // Desktop hover effect: highlight background + border
+    private void OnItemPointerEntered(object sender, PointerEventArgs e)
+    {
+        if (sender is Border border)
+        {
+            border.BackgroundColor = Color.FromArgb("#F0F0F0");
+            border.Stroke = Color.FromArgb("#AAA");
+        }
+    }
+
+    // Desktop hover effect: revert to default styling
+    private void OnItemPointerExited(object sender, PointerEventArgs e)
+    {
+        if (sender is Border border)
+        {
+            border.BackgroundColor = Colors.White;
+            border.Stroke = Color.FromArgb("#DDD");
+        }
+    }
 }
