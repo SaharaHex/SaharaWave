@@ -5,6 +5,14 @@
              x:Class="SaharaWave.Pages.PlayerPage"
              Title="Now Playing">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem 
+        Text="⬅️ Back"
+        Order="Primary"
+        Priority="0"
+        Clicked="OnBackClicked" />
+    </ContentPage.ToolbarItems>
+
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="24">
 
@@ -39,6 +47,19 @@
                         FontSize="18"
                         Clicked="OnNormalizeClicked"
                         HorizontalOptions="Center" />
+
+                <Label x:Name="StatusLabel"
+                       Text=""
+                       FontSize="16"
+                       TextColor="Red"
+                       HorizontalOptions="Center" />
+
+                <!-- Back To Search  -->
+                <Button x:Name="BackButton"
+                    Text="← Back"
+                    FontSize="18"
+                    Clicked="OnBackClicked"
+                    HorizontalOptions="Center" />
 
             </VerticalStackLayout>
 

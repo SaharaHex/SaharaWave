@@ -1,6 +1,7 @@
 using LibVLCSharp.Shared;
 using SaharaWave.Models;
 using SaharaWave.ViewModels;
+using System.Runtime.InteropServices;
 using VLCMediaPlayer = LibVLCSharp.Shared.MediaPlayer;
 
 namespace SaharaWave.Pages;
@@ -20,6 +21,8 @@ public partial class PlayerPage : ContentPage
     private bool _normalizeEnabled = true;
     private string _currentStreamUrl;
 
+    // No sound check 
+    private IDispatcherTimer _silenceTimer;
 
     public PlayerPage(RadioStation station)
     {
@@ -48,6 +51,15 @@ public partial class PlayerPage : ContentPage
         // Create LibVLC engine + media player
         _libVLC = new LibVLC();
         _mediaPlayer = new VLCMediaPlayer(_libVLC);
+
+        _mediaPlayer.EncounteredError += OnPlaybackError;
+        _mediaPlayer.EndReached += OnPlaybackEnded;
+
+        // Silence detection timer (checks every 5 seconds)
+        _silenceTimer = Dispatcher.CreateTimer();
+        _silenceTimer.Interval = TimeSpan.FromSeconds(5);
+        _silenceTimer.Tick += CheckForSilence;
+        _silenceTimer.Start();
 
         // Set default volume level
         _mediaPlayer.Volume = 70;
@@ -109,6 +121,9 @@ public partial class PlayerPage : ContentPage
             media.AddOption(":audio-replay-gain-default=0");
         }
 
+        //media.AddOption(":audio-track=999"); // temporarily force VLC to drop the audio track, for testing
+
+        ShowStatus(""); // clear text
         _mediaPlayer.Play(media); // begin playback
     }
 
@@ -149,6 +164,7 @@ public partial class PlayerPage : ContentPage
         try
         {
             // Stop playback and release unmanaged resources
+            _silenceTimer?.Stop(); // Stop this first
             _mediaPlayer?.Stop();
             _mediaPlayer?.Dispose();
             _libVLC?.Dispose();
@@ -158,6 +174,62 @@ public partial class PlayerPage : ContentPage
             // Suppress cleanup exceptions — safe fallback
         }
     }
+
+    // Show error messages
+    private void ShowStatus(string message)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            try
+            {
+                if (StatusLabel != null)
+                    StatusLabel.Text = message;
+            }
+            catch
+            {
+                // UI is not available — ignore
+            }
+        });
+    }
+
+    private async void OnPlaybackError(object? sender, EventArgs e)
+    {
+        ShowStatus("⚠️ This station could not be played. The stream may be offline or unsupported.");
+    }
+
+    private async void OnPlaybackEnded(object? sender, EventArgs e)
+    {
+        ShowStatus("⚠️ The station stopped unexpectedly. It may have gone offline.");
+    }
+
+    private void CheckForSilence(object? sender, EventArgs e)
+    {       
+        try
+        {
+            if (_mediaPlayer == null || _mediaPlayer.Media == null)
+                return;
+
+            // Only check when VLC thinks it's playing
+            if (_mediaPlayer.IsPlaying && _mediaPlayer.Volume > 0)
+            {
+                int track = _mediaPlayer.AudioTrack;
+                // If no audio track is present, stream is silent
+                if (track == -1)
+                {
+                    ShowStatus("🔇 The station is connected but no sound is being played.");
+                }
+            }
+        }
+        catch (COMException)
+        {
+            // VLC is in a transitional state — ignore silently
+        }
+        catch
+        {
+            // Ignore any other transient errors
+        }
+    }
+
 
     // Normalization On/Off
     private void OnNormalizeClicked(object sender, EventArgs e)
@@ -171,6 +243,12 @@ public partial class PlayerPage : ContentPage
         // Restart playback with new settings
         _mediaPlayer.Stop();
         StartPlayback(_currentStreamUrl);
+    }
+
+    // Back To Search
+    private async void OnBackClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopAsync();
     }
 
 }
