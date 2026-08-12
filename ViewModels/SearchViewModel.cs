@@ -28,6 +28,24 @@ public class SearchViewModel : BindableObject
     // Command used by the UI to trigger pagination
     public ICommand LoadMoreCommand { get; }
 
+    public ObservableCollection<string> Countries { get; } =
+    new() { "Any", "United Kingdom", "United States", "Germany", "France" };
+
+    public ObservableCollection<string> Languages { get; } =
+        new() { "Any", "english", "spanish", "german", "french" };
+
+    public ObservableCollection<string> Tags { get; } =
+        new() { "Any", "pop", "rock", "news", "jazz", "classical", "sports", "talk" };
+
+    public ObservableCollection<string> Codecs { get; } =
+        new() { "Any", "MP3", "AAC", "OGG" };
+
+    // Filter Options
+    public string SelectedCountry { get; set; } = "Any";
+    public string SelectedLanguage { get; set; } = "Any";
+    public string SelectedTag { get; set; } = "Any";
+    public string SelectedCodec { get; set; } = "Any";
+
     public SearchViewModel()
     {
         // Bind LoadMoreCommand to async pagination logic
@@ -77,7 +95,17 @@ public class SearchViewModel : BindableObject
         await Task.Delay(150);
 
         // Fetch next page of results
-        var results = await _service.SearchByNameAsync(_query, page: _page, limit: 30);
+        var results = await _service.SearchStationsAsync(new StationSearchFilters
+        {
+            Query = _query,
+            Page = _page,
+            Limit = 30,
+            Country = SelectedCountry != "Any" ? SelectedCountry : null,
+            Language = SelectedLanguage != "Any" ? SelectedLanguage : null,
+            Tag = SelectedTag != "Any" ? SelectedTag : null,
+            Codec = SelectedCodec != "Any" ? SelectedCodec : null
+        });
+
 
         // Append results to observable collection
         foreach (var station in results)

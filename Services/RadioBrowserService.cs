@@ -86,7 +86,7 @@ public class RadioBrowserService
 
         return SafeApiGetAsync("/json/stations/search", new()
         {
-            ["name"] = name,
+            ["name_like"] = name,
             ["hidebroken"] = "true",
             ["limit"] = limit.ToString(),
             ["offset"] = offset.ToString()
@@ -123,5 +123,35 @@ public class RadioBrowserService
             ["limit"] = limit.ToString(),
             ["offset"] = offset.ToString()
         });
+    }
+
+    /// <summary>
+    /// Search stations by filter options (if null set to Any).
+    /// </summary>
+    public Task<List<RadioStation>> SearchStationsAsync(StationSearchFilters filters)
+    {
+        var offset = filters.Page * filters.Limit;
+
+        var query = new Dictionary<string, object>
+        {
+            ["name_like"] = filters.Query,
+            ["hidebroken"] = "true",
+            ["limit"] = filters.Limit.ToString(),
+            ["offset"] = offset.ToString()
+        };
+
+        if (!string.IsNullOrWhiteSpace(filters.Country))
+            query["country"] = filters.Country;
+
+        if (!string.IsNullOrWhiteSpace(filters.Language))
+            query["language"] = filters.Language;
+
+        if (!string.IsNullOrWhiteSpace(filters.Tag) && filters.Tag != "Any")
+            query["tag"] = filters.Tag;
+
+        if (!string.IsNullOrWhiteSpace(filters.Codec))
+            query["codec"] = filters.Codec;
+
+        return SafeApiGetAsync("/json/stations/search", query);
     }
 }

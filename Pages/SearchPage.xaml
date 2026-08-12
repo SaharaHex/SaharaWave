@@ -9,7 +9,7 @@
     x:DataType="vm:SearchViewModel"
     BackgroundColor="White">
 
-    <Grid Padding="20" RowDefinitions="Auto,*" RowSpacing="16">
+    <Grid Padding="20" RowDefinitions="Auto,Auto,*" RowSpacing="16">
 
         <!-- Search box -->
         <Entry
@@ -22,10 +22,31 @@
             PlaceholderColor="#888"
             HeightRequest="44" />
 
+        <!-- Filter bar -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="12">
+
+            <Picker Title="Country"
+                ItemsSource="{Binding Countries}"
+                SelectedItem="{Binding SelectedCountry}" />
+
+            <Picker Title="Language"
+                ItemsSource="{Binding Languages}"
+                SelectedItem="{Binding SelectedLanguage}" />
+
+            <Picker Title="Tag"
+                ItemsSource="{Binding Tags}"
+                SelectedItem="{Binding SelectedTag}" />
+
+            <Picker Title="Codec"
+                ItemsSource="{Binding Codecs}"
+                SelectedItem="{Binding SelectedCodec}" />
+
+        </HorizontalStackLayout>
+
         <!-- Infinite scrolling CollectionView -->
         <CollectionView
             x:Name="StationsList"
-            Grid.Row="1"
+            Grid.Row="2"
             ItemsSource="{Binding Stations}"
             RemainingItemsThreshold="3"
             RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}"
