@@ -54,6 +54,12 @@
                        TextColor="Red"
                        HorizontalOptions="Center" />
 
+                <!-- Highlight Favourite Station  -->
+                <Button Text="{Binding FavoriteIcon}"
+                        Clicked="OnFavoriteClicked"
+                        FontSize="24"
+                        HorizontalOptions="Center" />
+
                 <!-- Back To Search  -->
                 <Button x:Name="BackButton"
                     Text="← Back"

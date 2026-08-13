@@ -1,5 +1,6 @@
 using LibVLCSharp.Shared;
 using SaharaWave.Models;
+using SaharaWave.Services;
 using SaharaWave.ViewModels;
 using System.Runtime.InteropServices;
 using VLCMediaPlayer = LibVLCSharp.Shared.MediaPlayer;
@@ -23,6 +24,10 @@ public partial class PlayerPage : ContentPage
 
     // No sound check 
     private IDispatcherTimer _silenceTimer;
+
+    private readonly RadioStation _station;
+    private readonly StationInfoViewModel _vm;
+    private readonly FavoritesService _favorites = new();
 
     public PlayerPage(RadioStation station)
     {
@@ -66,8 +71,10 @@ public partial class PlayerPage : ContentPage
 
         StartPlayback(_currentStreamUrl);
 
+        _station = station;   // store station
+
         // Create ViewModel from station data
-        var vm = new StationInfoViewModel
+        _vm = new StationInfoViewModel
         {
             Stationuuid = station.StationUuid,
             Name = station.Name,
@@ -93,7 +100,10 @@ public partial class PlayerPage : ContentPage
             GeoLong = station.GeoLong
         };
 
-        BindingContext = vm;
+        // Initialize favourite state from JSON file
+        _vm.IsFavorite = _favorites.IsFavorite(station.StationUuid);
+
+        BindingContext = _vm; // store ViewModel
     }
 
     // Load and begin playback of the stream
@@ -251,4 +261,10 @@ public partial class PlayerPage : ContentPage
         await Navigation.PopAsync();
     }
 
+    // Toggle favorite station selection
+    private void OnFavoriteClicked(object sender, EventArgs e)
+    {
+        _favorites.ToggleFavorite(_station);
+        _vm.IsFavorite = _favorites.IsFavorite(_station.StationUuid);
+    }
 }

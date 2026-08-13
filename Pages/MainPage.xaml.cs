@@ -1,11 +1,30 @@
-﻿namespace SaharaWave.Pages;
+﻿using SaharaWave.Models;
+using SaharaWave.ViewModels;
+
+namespace SaharaWave.Pages;
 
 public partial class MainPage : ContentPage
 {
+    private MainViewModel _vm;
 
     public MainPage()
     {
         InitializeComponent();
+        _vm = BindingContext as MainViewModel;
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await _vm.LoadFavoritesAsync();
+    }
+
+    // Play/Run Station on PlayerPage
+    private async void OnPlayClicked(object sender, EventArgs e)
+    {
+        if (sender is Button btn && btn.CommandParameter is RadioStation station)
+        {
+            await Navigation.PushAsync(new PlayerPage(station));
+        }
+    }
 }

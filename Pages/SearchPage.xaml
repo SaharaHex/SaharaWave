@@ -84,6 +84,11 @@
                                 Text="{Binding Bitrate, StringFormat='Bitrate: {0} kbps'}"
                                 TextColor="#999" />
 
+                            <!--Highlight Favourite Station-->
+                            <Label 
+                                Text="❤️" 
+                                IsVisible="{Binding IsFavorite}" />
+
                         </VerticalStackLayout>
 
                     </Border>

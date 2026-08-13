@@ -66,4 +66,24 @@ public partial class StationInfoViewModel : ObservableObject
     TagList.Length == 0
         ? "No tags"
         : string.Join(", ", TagList);
+
+    private bool _isFavorite;
+
+    // Indicates whether the station is currently favourited
+    public bool IsFavorite
+    {
+        get => _isFavorite;
+        set
+        {
+            if (_isFavorite != value)
+            {
+                _isFavorite = value;
+                OnPropertyChanged();    // Notify bindings that IsFavorite changed
+                OnPropertyChanged(nameof(FavoriteIcon));
+            }
+        }
+    }
+
+    public string FavoriteIcon => IsFavorite ? "❤️" : "🤍";
+
 }

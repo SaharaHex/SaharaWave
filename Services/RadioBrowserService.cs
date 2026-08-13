@@ -154,4 +154,25 @@ public class RadioBrowserService
 
         return SafeApiGetAsync("/json/stations/search", query);
     }
+
+    /// <summary>
+    /// Fetches a single radio station from the RadioBrowser API using its UUID.
+    /// Returns null if the request fails or the station cannot be resolved.
+    /// </summary>
+    public async Task<RadioStation?> GetStationByUuidAsync(string uuid)
+    {
+        try
+        {
+            var result = await SafeApiGetAsync("/json/stations/byuuid", new()
+            {
+                ["uuids"] = uuid
+            });
+
+            return result.FirstOrDefault();
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }

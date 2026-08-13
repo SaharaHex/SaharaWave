@@ -46,6 +46,8 @@ public class SearchViewModel : BindableObject
     public string SelectedTag { get; set; } = "Any";
     public string SelectedCodec { get; set; } = "Any";
 
+    private readonly FavoritesService _favorites = new();
+
     public SearchViewModel()
     {
         // Bind LoadMoreCommand to async pagination logic
@@ -110,6 +112,7 @@ public class SearchViewModel : BindableObject
         // Append results to observable collection
         foreach (var station in results)
         {
+            station.IsFavorite = _favorites.IsFavorite(station.StationUuid);
             Console.WriteLine($"Search '{_query}' page {_page} returned {results.Count} stations");
             Stations.Add(station);
         }
@@ -119,4 +122,14 @@ public class SearchViewModel : BindableObject
 
         _isLoadingMore = false;
     }
+
+    /// <summary>
+    /// Toggle favorite station selection
+    /// </summary>
+    public ICommand ToggleFavoriteCommand => new Command<RadioStation>(station =>
+    {
+        _favorites.ToggleFavorite(station);
+        station.IsFavorite = _favorites.IsFavorite(station.StationUuid);
+    });
+
 }

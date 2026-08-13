@@ -65,4 +65,7 @@ public class RadioStation
     public double? GeoLat { get; set; }
     [JsonPropertyName("geo_long")]
     public double? GeoLong { get; set; }
+
+    // Favourite station
+    public bool IsFavorite { get; set; }
 }
