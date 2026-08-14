@@ -5,6 +5,36 @@
 
     <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
 
+    <!-- Primary text -->
+    <Color x:Key="TextPrimaryLight">#222222</Color>
+    <Color x:Key="TextPrimaryDark">#EEEEEE</Color>
+
+    <!-- Secondary text -->
+    <Color x:Key="TextSecondaryLight">#555555</Color>
+    <Color x:Key="TextSecondaryDark">#CCCCCC</Color>
+
+    <!-- Error / status -->
+    <Color x:Key="AccentErrorLight">#CC0000</Color>
+    <Color x:Key="AccentErrorDark">#FF6666</Color>
+
+    <!-- Light / Dark : Card  -->
+    <Color x:Key="CardBackgroundLight">White</Color>
+    <Color x:Key="CardBackgroundDark">#1E1E1E</Color>
+    <Color x:Key="CardStrokeLight">#CCCCCC</Color>
+    <Color x:Key="CardStrokeDark">#444444</Color>
+
+    <!-- Page background -->
+    <Color x:Key="PageBackgroundLight">White</Color>
+    <Color x:Key="PageBackgroundDark">#121212</Color>
+
+    <!-- Entry background -->
+    <Color x:Key="EntryBackgroundLight">#F5F5F5</Color>
+    <Color x:Key="EntryBackgroundDark">#2A2A2A</Color>
+
+    <!-- Entry placeholder -->
+    <Color x:Key="PlaceholderLight">#888888</Color>
+    <Color x:Key="PlaceholderDark">#BBBBBB</Color>
+
     <Color x:Key="Primary">#512BD4</Color>
     <Color x:Key="PrimaryDark">#ac99ea</Color>
     <Color x:Key="PrimaryDarkText">#242424</Color>

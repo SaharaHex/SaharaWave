@@ -7,7 +7,8 @@
     xmlns:vm="clr-namespace:SaharaWave.ViewModels"
     Title="Search Stations"
     x:DataType="vm:SearchViewModel"
-    BackgroundColor="White">
+    BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight},
+                                  Dark={StaticResource PageBackgroundDark}}">
 
     <Grid Padding="20" RowDefinitions="Auto,Auto,*" RowSpacing="16">
 
@@ -17,9 +18,7 @@
             x:Name="SearchEntry"
             Placeholder="Search for a radio station..."
             TextChanged="OnSearchTextChanged"
-            BackgroundColor="#F5F5F5"
-            TextColor="Black"
-            PlaceholderColor="#888"
+            Style="{StaticResource SearchEntryStyle}"
             HeightRequest="44" />
 
         <!-- Filter bar -->
@@ -57,11 +56,8 @@
                 <DataTemplate x:DataType="models:RadioStation">
                     <Border
                         x:Name="StationBorder"
-                        Margin="0,6"
-                        Padding="12"
-                        Stroke="#DDD"
+                        Style="{StaticResource SearchResultCardStyle}"
                         StrokeThickness="1"
-                        BackgroundColor="White"
                         Loaded="OnBorderLoaded">
 
                         <VerticalStackLayout Spacing="4">
@@ -70,19 +66,19 @@
                             <Label
                                 FontSize="18"
                                 Text="{Binding Name}"
-                                TextColor="Black" />
+                                Style="{StaticResource PrimaryTextStyle}" />
 
                             <!-- Country -->
                             <Label
                                 FontSize="14"
                                 Text="{Binding Country}"
-                                TextColor="#666" />
+                                Style="{StaticResource SecondaryTextStyle}" />
 
                             <!-- Bitrate -->
                             <Label
                                 FontSize="12"
                                 Text="{Binding Bitrate, StringFormat='Bitrate: {0} kbps'}"
-                                TextColor="#999" />
+                                Style="{StaticResource SecondaryTextStyle}" />
 
                             <!--Highlight Favourite Station-->
                             <Label 

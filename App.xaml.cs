@@ -7,6 +7,16 @@ namespace SaharaWave
         public App()
         {
             InitializeComponent();
+
+            var savedTheme = Preferences.Get("AppTheme", "Light");
+
+            Application.Current.UserAppTheme = savedTheme switch
+            {
+                "Dark" => AppTheme.Dark,
+                "Light" => AppTheme.Light,
+                "System" => AppTheme.Unspecified,
+                _ => AppTheme.Light
+            };
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
