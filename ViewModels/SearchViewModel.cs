@@ -21,6 +21,8 @@ public class SearchViewModel : BindableObject
 
     // Current search query string
     private string _query = "";
+    private string _searchText = "";
+    private string _statusMessage = "";
 
     // Collection bound to the UI list of stations
     public ObservableCollection<RadioStation> Stations { get; } = new();
@@ -40,11 +42,87 @@ public class SearchViewModel : BindableObject
     public ObservableCollection<string> Codecs { get; } =
         new() { "Any", "MP3", "AAC", "OGG" };
 
-    // Filter Options
-    public string SelectedCountry { get; set; } = "Any";
-    public string SelectedLanguage { get; set; } = "Any";
-    public string SelectedTag { get; set; } = "Any";
-    public string SelectedCodec { get; set; } = "Any";
+    /// <summary>
+    /// Bindable Search Text
+    /// </summary>
+    public string SearchText
+    {
+        get => _searchText;
+        set
+        {
+            if (_searchText != value)
+            {
+                _searchText = value;
+                OnPropertyChanged();
+
+                // Trigger search when user types
+                TriggerSearchIfTextPresent();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Filters (with auto-search)
+    /// </summary>
+    private string _selectedCountry = "Any";
+    public string SelectedCountry
+    {
+        get => _selectedCountry;
+        set
+        {
+            if (_selectedCountry != value)
+            {
+                _selectedCountry = value;
+                OnPropertyChanged();
+                TriggerSearchIfTextPresent();
+            }
+        }
+    }
+
+    private string _selectedLanguage = "Any";
+    public string SelectedLanguage
+    {
+        get => _selectedLanguage;
+        set
+        {
+            if (_selectedLanguage != value)
+            {
+                _selectedLanguage = value;
+                OnPropertyChanged();
+                TriggerSearchIfTextPresent();
+            }
+        }
+    }
+
+    private string _selectedTag = "Any";
+    public string SelectedTag
+    {
+        get => _selectedTag;
+        set
+        {
+            if (_selectedTag != value)
+            {
+                _selectedTag = value;
+                OnPropertyChanged();
+                TriggerSearchIfTextPresent();
+            }
+        }
+    }
+
+    private string _selectedCodec = "Any";
+    public string SelectedCodec
+    {
+        get => _selectedCodec;
+        set
+        {
+            if (_selectedCodec != value)
+            {
+                _selectedCodec = value;
+                OnPropertyChanged();
+                TriggerSearchIfTextPresent();
+            }
+        }
+    }
 
     private readonly FavoritesService _favorites = new();
 
@@ -52,6 +130,31 @@ public class SearchViewModel : BindableObject
     {
         // Bind LoadMoreCommand to async pagination logic
         LoadMoreCommand = new Command(async () => await LoadMoreAsync());
+    }
+
+    public string StatusMessage
+    {
+        get => _statusMessage;
+        set
+        {
+            _statusMessage = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// Trigger search when filters or text change
+    /// </summary>
+    private async void TriggerSearchIfTextPresent()
+    {
+        if (string.IsNullOrWhiteSpace(SearchText))
+        {
+            StatusMessage = "Search text is empty";
+            return;
+        }
+
+        StatusMessage = ""; // clear previous message
+        await StartSearchAsync(SearchText.Trim());
     }
 
     /// <summary>

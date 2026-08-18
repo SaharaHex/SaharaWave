@@ -12,14 +12,24 @@
 
     <Grid Padding="20" RowDefinitions="Auto,Auto,*" RowSpacing="16">
 
-        <!-- Search box -->
-        <Entry
-            Grid.Row="0"
+        <!-- Search box + status message -->
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+
+            <Entry
             x:Name="SearchEntry"
             Placeholder="Search for a radio station..."
-            TextChanged="OnSearchTextChanged"
+            Text="{Binding SearchText}"
             Style="{StaticResource SearchEntryStyle}"
             HeightRequest="44" />
+
+            <Label
+            Text="{Binding StatusMessage}"
+            Style="{StaticResource ErrorTextStyle}"
+            FontSize="14"
+            Margin="0,2,0,0"
+            IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}" />
+            
+        </VerticalStackLayout>
 
         <!-- Filter bar -->
         <HorizontalStackLayout Grid.Row="1" Spacing="12">

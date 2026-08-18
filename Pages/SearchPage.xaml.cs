@@ -15,19 +15,6 @@ public partial class SearchPage : ContentPage
         BindingContext = _vm;
     }
 
-    // Triggered whenever the search text changes
-    private async void OnSearchTextChanged(object sender, TextChangedEventArgs e)
-    {
-        // If the search box is empty, clear results immediately
-        if (string.IsNullOrWhiteSpace(e.NewTextValue))
-        {
-            _vm.Stations.Clear();
-            return;
-        }
-        // Perform a trimmed search query
-        await _vm.StartSearchAsync(e.NewTextValue.Trim());
-    }
-
     // Triggered when a station is selected from the list
     private async void OnStationSelected(object sender, SelectionChangedEventArgs e)
     {
