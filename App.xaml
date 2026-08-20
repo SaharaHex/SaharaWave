@@ -12,6 +12,7 @@
             </ResourceDictionary.MergedDictionaries>
 
             <converters:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
+            <converters:FaviconFallbackConverter x:Key="FaviconFallbackConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

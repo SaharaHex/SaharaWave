@@ -25,6 +25,8 @@
 
             <Label
                 Text="Search for a Radio station and listen to it"
+                FontSize="14"
+                FontAttributes="Italic"
                 Style="{StaticResource SubHeadline}"
                 SemanticProperties.HeadingLevel="Level2" />
 
@@ -47,10 +49,17 @@
                             StrokeShape="RoundRectangle 8">
 
                             <VerticalStackLayout>
-                                <Label Text="{Binding Name}"
-                                       FontSize="18"
-                                       FontAttributes="Bold" 
-                                       Style="{StaticResource PrimaryTextStyle}" />
+                                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                                    <Image Source="{Binding Favicon, Converter={StaticResource FaviconFallbackConverter}}"
+                                        WidthRequest="24"
+                                        HeightRequest="24"
+                                        Aspect="AspectFit" />
+
+                                    <Label Text="{Binding Name}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           Style="{StaticResource PrimaryTextStyle}" />
+                                </HorizontalStackLayout>
 
                                 <Label Text="{Binding Country}"
                                        FontSize="14"

@@ -80,7 +80,7 @@
                    TextColor="#222" />
 
             <!-- Favicon -->
-            <Image Source="{Binding Favicon}"
+            <Image Source="{Binding Favicon, Converter={StaticResource FaviconFallbackConverter}}"
                    HeightRequest="64"
                    WidthRequest="64"
                    Aspect="AspectFit"

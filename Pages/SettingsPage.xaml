@@ -70,6 +70,39 @@
                 Padding="10"
                 FontSize="18" />
 
+
+        <VerticalStackLayout Padding="20" Spacing="16">
+
+            <Label Text="About"
+           FontSize="22"
+           FontAttributes="Bold" />
+
+            <Label Text="This app uses the Radio Browser API to help you quickly find and listen to radio stations from around the world."
+           FontSize="14"
+           LineBreakMode="WordWrap" />
+
+            <Label Text="API: https://api.radio-browser.info/"
+           FontSize="14"
+           TextColor="#888" />
+
+            <Label Text="Audio playback runs on LibVLCSharp, the same engine behind VLC."
+           FontSize="14"
+           LineBreakMode="WordWrap" />
+
+            <Label Text="LibVLCSharp: https://docs.videolan.me/libvlcsharp/"
+           FontSize="14"
+           TextColor="#888" />
+
+            <Label Text="Explore more SaharaHex creations at:"
+           FontSize="14" />
+
+            <Label Text="saharahex.uk"
+           FontSize="14"
+           TextColor="#6A4FFF"
+           FontAttributes="Bold" />
+
+        </VerticalStackLayout>
+
     </VerticalStackLayout>
 
 </ContentPage>

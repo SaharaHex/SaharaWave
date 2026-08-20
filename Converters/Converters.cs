@@ -36,4 +36,37 @@ namespace SaharaWave.Converters
             throw new NotImplementedException();
         }
     }
+
+    /// <summary>
+    /// Converts a station's favicon URL into a valid image source.
+    /// 
+    /// Logic:
+    ///     - If the favicon string is null, empty, or whitespace → return default_icon.png
+    ///     - If the favicon does NOT start with "http://" or "https://" → return default_icon.png
+    ///     - Otherwise → return the original favicon URL
+    /// </summary>
+    public class FaviconFallbackConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var favicon = value as string;
+
+            // Return default icon if favicon is null, empty, whitespace, or not a valid HTTP/HTTPS URL
+            if (string.IsNullOrWhiteSpace(favicon) ||
+                !(favicon.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+                  favicon.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
+            {
+                return "default_icon.png";
+            }
+
+            return favicon;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+
 }
