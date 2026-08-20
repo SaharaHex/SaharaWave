@@ -1,45 +1,42 @@
-using LibVLCSharp.Shared;
 using SaharaWave.Models;
 using SaharaWave.Services;
 using SaharaWave.ViewModels;
 using System.Runtime.InteropServices;
-using VLCMediaPlayer = LibVLCSharp.Shared.MediaPlayer;
 
 namespace SaharaWave.Pages;
 
+/// <summary>
+/// Player UI page. All audio is handled by AudioService.
+/// This page only manages UI, timers, silence detection, favorites, and metadata.
+/// </summary>
 public partial class PlayerPage : ContentPage
 {
-    // Core LibVLC engine instance
-    private LibVLC _libVLC;
+    private readonly AudioService _audio;
 
-    // Media player wrapper used to control playback
-    private VLCMediaPlayer _mediaPlayer;
-
-    // Tracks whether playback is currently paused
     private bool _isPaused = false;
-
-    // Improve sound
     private bool _normalizeEnabled = true;
     private string _currentStreamUrl;
 
-    // No sound check 
     private IDispatcherTimer _silenceTimer;
 
     private readonly RadioStation _station;
     private readonly StationInfoViewModel _vm;
     private readonly FavoritesService _favorites = new();
 
-    public PlayerPage(RadioStation station)
+    public PlayerPage(RadioStation station, AudioService audio)
     {
         InitializeComponent();
 
-        // Display station name (fallback if missing)
+        _audio = audio;
+
+        // Subscribe to audio events
+        _audio.PlaybackError += OnPlaybackError;
+        _audio.PlaybackEnded += OnPlaybackEnded;
+
         StationName.Text = station.Name ?? "Now Playing";
 
-        // Prefer resolved URL; fallback to original
         var streamUrl = station.UrlResolved ?? station.Url;
 
-        // Validate stream URL before attempting playback
         if (string.IsNullOrWhiteSpace(streamUrl))
         {
             MainThread.InvokeOnMainThreadAsync(() =>
@@ -50,30 +47,21 @@ public partial class PlayerPage : ContentPage
 
         _currentStreamUrl = streamUrl;
 
-        // Initialize LibVLC native libraries
-        Core.Initialize();
-
-        // Create LibVLC engine + media player
-        _libVLC = new LibVLC();
-        _mediaPlayer = new VLCMediaPlayer(_libVLC);
-
-        _mediaPlayer.EncounteredError += OnPlaybackError;
-        _mediaPlayer.EndReached += OnPlaybackEnded;
-
-        // Silence detection timer (checks every 5 seconds)
+        // Silence detection timer
         _silenceTimer = Dispatcher.CreateTimer();
         _silenceTimer.Interval = TimeSpan.FromSeconds(5);
         _silenceTimer.Tick += CheckForSilence;
         _silenceTimer.Start();
 
-        // Set default volume level
-        _mediaPlayer.Volume = 70;
+        // Default volume
+        _audio.SetVolume(70);
 
-        StartPlayback(_currentStreamUrl);
+        // Start playback
+        _audio.Play(_currentStreamUrl);
 
-        _station = station;   // store station
+        _station = station;
 
-        // Create ViewModel from station data
+        // Build ViewModel
         _vm = new StationInfoViewModel
         {
             Stationuuid = station.StationUuid,
@@ -100,130 +88,83 @@ public partial class PlayerPage : ContentPage
             GeoLong = station.GeoLong
         };
 
-        // Initialize favourite state from JSON file
         _vm.IsFavorite = _favorites.IsFavorite(station.StationUuid);
 
-        BindingContext = _vm; // store ViewModel
+        BindingContext = _vm;
     }
 
-    // Load and begin playback of the stream
-    private void StartPlayback(string url)
-    {        
-        var media = new Media(_libVLC, url, FromType.FromLocation);
-
-        if (_normalizeEnabled)
-        {
-            // Combine filters in one option
-            media.AddOption(":audio-filter=normvol,compressor");
-
-            // Normalizer settings
-            media.AddOption(":normvol-level=1.0"); // 1.0 = target normalized loudness
-
-            // Optional: enable compressor (helps with stations that vary wildly)
-            media.AddOption(":compressor-ratio=3.0"); // mild compression
-            media.AddOption(":compressor-threshold=-12"); // threshold in dB
-            media.AddOption(":compressor-knee=4.0");
-            media.AddOption(":compressor-makeup=6.0"); // boosts quiet parts
-
-            // Optional: ReplayGain (if stream supports it)
-            media.AddOption(":audio-replay-gain-mode=track");
-            media.AddOption(":audio-replay-gain-preamp=0");
-            media.AddOption(":audio-replay-gain-default=0");
-        }
-
-        //media.AddOption(":audio-track=999"); // temporarily force VLC to drop the audio track, for testing
-
-        ShowStatus(""); // clear text
-        _mediaPlayer.Play(media); // begin playback
-    }
-
-
-    // Handles play/pause toggle button
+    // Pause / Resume
     private void OnPlayPauseClicked(object sender, EventArgs e)
     {
         if (_isPaused)
         {
-            // Resume playback
-            _mediaPlayer.SetPause(false);
+            _audio.Resume();
             PlayPauseButton.Text = "Pause";
             _isPaused = false;
         }
         else
         {
-            // Pause playback
-            _mediaPlayer.Pause();
+            _audio.Pause();
             PlayPauseButton.Text = "Resume";
             _isPaused = true;
         }
     }
 
-    // Updates player volume when slider changes
+    // Volume slider
     private void OnVolumeChanged(object sender, ValueChangedEventArgs e)
     {
         int volume = (int)e.NewValue;
-
-        _mediaPlayer.Volume = volume;
+        _audio.SetVolume(volume);
         VolumeLabel.Text = $"Volume: {volume}";
     }
 
-    // Cleanup when navigating away from the page
+    // Cleanup
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
 
         try
         {
-            // Stop playback and release unmanaged resources
-            _silenceTimer?.Stop(); // Stop this first
-            _mediaPlayer?.Stop();
-            _mediaPlayer?.Dispose();
-            _libVLC?.Dispose();
+            _silenceTimer?.Stop();
+            _audio.Stop();
         }
-        catch
-        {
-            // Suppress cleanup exceptions — safe fallback
-        }
+        catch { }
     }
 
-    // Show error messages
+    // UI status
     private void ShowStatus(string message)
     {
         MainThread.BeginInvokeOnMainThread(() =>
         {
-            try
-            {
-                if (StatusLabel != null)
-                    StatusLabel.Text = message;
-            }
-            catch
-            {
-                // UI is not available — ignore
-            }
+            if (StatusLabel != null)
+                StatusLabel.Text = message;
         });
     }
 
-    private async void OnPlaybackError(object? sender, EventArgs e)
+    // Error event from AudioService
+    private void OnPlaybackError(object? sender, EventArgs e)
     {
         ShowStatus("⚠️ This station could not be played. The stream may be offline or unsupported.");
     }
 
-    private async void OnPlaybackEnded(object? sender, EventArgs e)
+    // End-of-stream event from AudioService
+    private void OnPlaybackEnded(object? sender, EventArgs e)
     {
         ShowStatus("⚠️ The station stopped unexpectedly. It may have gone offline.");
     }
 
+    // Silence detection
     private void CheckForSilence(object? sender, EventArgs e)
-    {       
+    {
         try
         {
-            if (_mediaPlayer == null || _mediaPlayer.Media == null)
+            if (!_audio.IsPlaying)
                 return;
 
-            // Only check when VLC thinks it's playing
-            if (_mediaPlayer.IsPlaying && _mediaPlayer.Volume > 0)
+            if (_audio.Volume > 0)
             {
-                int track = _mediaPlayer.AudioTrack;
-                // If no audio track is present, stream is silent
+                int track = _audio.AudioTrack;
+
                 if (track == -1)
                 {
                     ShowStatus("🔇 The station is connected but no sound is being played.");
@@ -232,16 +173,15 @@ public partial class PlayerPage : ContentPage
         }
         catch (COMException)
         {
-            // VLC is in a transitional state — ignore silently
+            // VLC transitional state
         }
         catch
         {
-            // Ignore any other transient errors
+            // Ignore
         }
     }
 
-
-    // Normalization On/Off
+    // Normalization toggle
     private void OnNormalizeClicked(object sender, EventArgs e)
     {
         _normalizeEnabled = !_normalizeEnabled;
@@ -250,18 +190,15 @@ public partial class PlayerPage : ContentPage
             ? "Normalization: ON"
             : "Normalization: OFF";
 
-        // Restart playback with new settings
-        _mediaPlayer.Stop();
-        StartPlayback(_currentStreamUrl);
+        _audio.SetNormalization(_normalizeEnabled);
+        _audio.Play(_currentStreamUrl);
     }
 
-    // Back To Search
     private async void OnBackClicked(object sender, EventArgs e)
     {
         await Navigation.PopAsync();
     }
 
-    // Toggle favorite station selection
     private void OnFavoriteClicked(object sender, EventArgs e)
     {
         _favorites.ToggleFavorite(_station);

@@ -1,5 +1,6 @@
-using SaharaWave.ViewModels;
 using SaharaWave.Models;
+using SaharaWave.Services;
+using SaharaWave.ViewModels;
 
 namespace SaharaWave.Pages;
 
@@ -22,7 +23,8 @@ public partial class SearchPage : ContentPage
         if (e.CurrentSelection.FirstOrDefault() is RadioStation station)
         {
             // Navigate to the player page for the selected station
-            await Navigation.PushAsync(new PlayerPage(station));
+            var audio = App.Services.GetService<AudioService>();
+            await Navigation.PushAsync(new PlayerPage(station, audio));
         }
     }
 

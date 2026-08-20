@@ -1,4 +1,5 @@
 ﻿using SaharaWave.Models;
+using SaharaWave.Services;
 using SaharaWave.ViewModels;
 
 namespace SaharaWave.Pages;
@@ -24,7 +25,8 @@ public partial class MainPage : ContentPage
     {
         if (sender is Button btn && btn.CommandParameter is RadioStation station)
         {
-            await Navigation.PushAsync(new PlayerPage(station));
+            var audio = App.Services.GetService<AudioService>();
+            await Navigation.PushAsync(new PlayerPage(station, audio));
         }
     }
 
