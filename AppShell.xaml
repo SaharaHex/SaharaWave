@@ -14,12 +14,12 @@
             Route="MainPage" />
 
         <ShellContent
-            Title="Search"
-            ContentTemplate="{DataTemplate local:SearchPage}"
-            Route="SearchPage">
+            Title="Settings"
+            ContentTemplate="{DataTemplate local:SettingsPage}"
+            Route="SettingsPage">
                 <ShellContent.Icon>
                     <FontImageSource
-                        Glyph="&#xE8B6;"
+                        Glyph="&#xE8B8;"
                         FontFamily="MaterialIcons"
                         Size="24" />
                 </ShellContent.Icon>

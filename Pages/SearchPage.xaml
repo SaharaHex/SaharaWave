@@ -10,25 +10,39 @@
     BackgroundColor="{AppThemeBinding Light={StaticResource PageBackgroundLight},
                                   Dark={StaticResource PageBackgroundDark}}">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem 
+        Text="⬅️ Back"
+        Order="Primary"
+        Priority="0"
+        Clicked="OnBackClicked" />
+    </ContentPage.ToolbarItems>
+
     <Grid Padding="20" RowDefinitions="Auto,Auto,*" RowSpacing="16">
 
         <!-- Search box + status message -->
         <VerticalStackLayout Grid.Row="0" Spacing="4">
 
-            <Entry
-            x:Name="SearchEntry"
-            Placeholder="Search for a radio station..."
-            Text="{Binding SearchText}"
-            Style="{StaticResource SearchEntryStyle}"
-            HeightRequest="44" />
+            <Entry x:Name="SearchEntry"
+                Placeholder="Search for a radio station..."
+                Text="{Binding SearchText}"
+                Style="{StaticResource SearchEntryStyle}"
+                HeightRequest="44" />
 
             <Label
-            Text="{Binding StatusMessage}"
-            Style="{StaticResource ErrorTextStyle}"
-            FontSize="14"
-            Margin="0,2,0,0"
-            IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}" />
-            
+                Text="{Binding StatusMessage}"
+                Style="{StaticResource ErrorTextStyle}"
+                FontSize="14"
+                Margin="0,2,0,0"
+                IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}" />
+
+            <!-- Back To Home  -->
+            <Button x:Name="BackButton"
+                Text="← Back to Favourites"
+                FontSize="12"
+                Clicked="OnBackClicked"
+                HorizontalOptions="Center" />
+
         </VerticalStackLayout>
 
         <!-- Filter bar -->

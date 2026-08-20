@@ -8,14 +8,6 @@
         <vm:MainViewModel />
     </ContentPage.BindingContext>
 
-    <ContentPage.ToolbarItems>
-        <ToolbarItem 
-        Text="⚙️ Settings"
-        Order="Primary"
-        Priority="0"
-        Clicked="OnSettingsClicked" />
-    </ContentPage.ToolbarItems>
-
     <ScrollView>
         <VerticalStackLayout Padding="30,0" Spacing="25">
 
@@ -29,6 +21,15 @@
                 FontAttributes="Italic"
                 Style="{StaticResource SubHeadline}"
                 SemanticProperties.HeadingLevel="Level2" />
+
+            <Button
+                Text="🔍 Search Stations"
+                FontSize="16"
+                CornerRadius="8"
+                Padding="12,6"
+                BackgroundColor="{AppThemeBinding Light=#007AFF, Dark=#4DA3FF}"
+                TextColor="White"
+                Clicked="OnSearchClicked" />
 
             <Label Text="{Binding FavoriteHeaderText}"
                Style="{StaticResource SubHeadline}"

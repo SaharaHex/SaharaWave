@@ -34,11 +34,6 @@ public partial class SettingsPage : ContentPage
         await Navigation.PopAsync();
     }
 
-    private async void OnBackClicked(object sender, EventArgs e)
-    {
-        await Navigation.PopAsync();
-    }
-
     private void OnLightThemeClicked(object sender, EventArgs e)
     {
         Preferences.Set("AppTheme", "Light");

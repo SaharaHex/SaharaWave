@@ -65,4 +65,9 @@ public partial class SearchPage : ContentPage
             border.Stroke = Color.FromArgb("#DDD");
         }
     }
+
+    private async void OnBackClicked(object sender, EventArgs e)
+    {
+        await Navigation.PopAsync();
+    }
 }
