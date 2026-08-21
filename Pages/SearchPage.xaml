@@ -123,6 +123,30 @@
             </CollectionView.ItemTemplate>
         </CollectionView>
 
+        <!--Page Loading Message-->
+        <Grid
+            BackgroundColor="#80000000"
+            IsVisible="{Binding IsLoading}"
+            VerticalOptions="Fill"
+            HorizontalOptions="Fill">
+
+            <ActivityIndicator
+            IsRunning="True"
+            Color="White"
+            WidthRequest="60"
+            HeightRequest="60"
+            VerticalOptions="Center"
+            HorizontalOptions="Center" />
+
+            <Label
+            Text="{Binding StatusMessage}"
+            TextColor="White"
+            FontSize="18"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            Margin="0,80,0,0" />
+        </Grid>
+
     </Grid>
 
 </ContentPage>

@@ -80,17 +80,22 @@ public class RadioBrowserService
     /// <summary>
     /// Search stations by name with pagination support.
     /// </summary>
-    public Task<List<RadioStation>> SearchByNameAsync(string name, int page = 0, int limit = 30)
+    public async Task<List<RadioStation>> SearchByNameAsync(string name, int page = 0, int limit = 30)
     {
         int offset = page * limit;
 
-        return SafeApiGetAsync("/json/stations/search", new()
+        var results = await SafeApiGetAsync("/json/stations/search", new()
         {
             ["name_like"] = name,
             ["hidebroken"] = "true",
             ["limit"] = limit.ToString(),
             ["offset"] = offset.ToString()
         });
+
+        return results
+            .Where(s => !string.IsNullOrWhiteSpace(s.Name) &&
+                        s.Name.StartsWith(name, StringComparison.OrdinalIgnoreCase))
+            .ToList();
     }
 
     /// <summary>
@@ -128,16 +133,17 @@ public class RadioBrowserService
     /// <summary>
     /// Search stations by filter options (if null set to Any).
     /// </summary>
-    public Task<List<RadioStation>> SearchStationsAsync(StationSearchFilters filters)
+    public async Task<List<RadioStation>> SearchStationsAsync(StationSearchFilters filters)
     {
-        var offset = filters.Page * filters.Limit;
+        // Fetch a larger chunk from API to avoid missing valid matches
+        const int ApiFetchLimit = 20000;
 
         var query = new Dictionary<string, object>
         {
             ["name_like"] = filters.Query,
             ["hidebroken"] = "true",
-            ["limit"] = filters.Limit.ToString(),
-            ["offset"] = offset.ToString()
+            ["limit"] = ApiFetchLimit.ToString(),
+            ["offset"] = "0" // always fetch from start
         };
 
         if (!string.IsNullOrWhiteSpace(filters.Country))
@@ -152,8 +158,24 @@ public class RadioBrowserService
         if (!string.IsNullOrWhiteSpace(filters.Codec))
             query["codec"] = filters.Codec;
 
-        return SafeApiGetAsync("/json/stations/search", query);
+        var results = await SafeApiGetAsync("/json/stations/search", query);
+
+        // Local name filtering
+        if (!string.IsNullOrWhiteSpace(filters.Query))
+        {
+            results = results
+                .Where(s => !string.IsNullOrWhiteSpace(s.Name) &&
+                            s.Name.StartsWith(filters.Query, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        // Apply paging locally
+        return results
+            .Skip(filters.Page * filters.Limit)
+            .Take(filters.Limit)
+            .ToList();
     }
+
 
     /// <summary>
     /// Fetches a single radio station from the RadioBrowser API using its UUID.

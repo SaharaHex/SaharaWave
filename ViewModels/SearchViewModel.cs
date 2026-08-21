@@ -15,9 +15,11 @@ public class SearchViewModel : BindableObject
 
     // Prevents overlapping pagination requests
     private bool _isLoadingMore;
+    private bool _isLoading;
 
     // Current pagination page index
     private int _page = 0;
+    private bool _hasMoreResults = true;
 
     // Current search query string
     private string _query = "";
@@ -131,6 +133,15 @@ public class SearchViewModel : BindableObject
         // Bind LoadMoreCommand to async pagination logic
         LoadMoreCommand = new Command(async () => await LoadMoreAsync());
     }
+    public bool IsLoading
+    {
+        get => _isLoading;
+        set
+        {
+            _isLoading = value;
+            OnPropertyChanged();
+        }
+    }
 
     public string StatusMessage
     {
@@ -167,8 +178,12 @@ public class SearchViewModel : BindableObject
             return;
 
         _isBusy = true;
+        IsLoading = true;
+        StatusMessage = "Searching…";
+
         _query = query;
         _page = 0;
+        _hasMoreResults = true;   //reset
 
         // Clear previous results
         Stations.Clear();
@@ -179,6 +194,8 @@ public class SearchViewModel : BindableObject
         // Load first page of results
         await LoadMoreAsync();
 
+        StatusMessage = "";
+        IsLoading = false;
         _isBusy = false;
     }
 
@@ -192,6 +209,8 @@ public class SearchViewModel : BindableObject
             return;
 
         _isLoadingMore = true;
+        IsLoading = true;
+        StatusMessage = "Loading more stations…";
 
         // Yield to UI thread for smoother scrolling
         await Task.Yield();
@@ -211,6 +230,15 @@ public class SearchViewModel : BindableObject
             Codec = SelectedCodec != "Any" ? SelectedCodec : null
         });
 
+        // If no results, stop infinite scroll
+        if (results.Count == 0)
+        {
+            _hasMoreResults = false;
+            StatusMessage = "No more stations";
+            IsLoading = false;
+            _isLoadingMore = false;
+            return;
+        }
 
         // Append results to observable collection
         foreach (var station in results)
@@ -223,6 +251,8 @@ public class SearchViewModel : BindableObject
         // Advance pagination index
         _page++;
 
+        StatusMessage = "";
+        IsLoading = false;
         _isLoadingMore = false;
     }
 
