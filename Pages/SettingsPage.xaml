@@ -1,93 +1,130 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SaharaWave.ViewModels"
              x:Class="SaharaWave.Pages.SettingsPage"
              Title="Settings">
-
-    <VerticalStackLayout Padding="20" Spacing="20">
-
-        <Label Text="Settings"
+    
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            <Label Text="Settings"
                FontSize="28"
                FontAttributes="Bold"
                HorizontalOptions="Center" />
 
-        <Label Text="Select Theme"
-           FontSize="20"
-           FontAttributes="Bold"
-           Margin="0,20,0,10" 
-           HorizontalOptions="Center" />
-
-        <HorizontalStackLayout Spacing="20" HorizontalOptions="Center">
-            <Button Text="System Default"
-                Clicked="OnSystemThemeClicked"
-                Padding="10" />
-
-            <Button Text="Light"
-                Clicked="OnLightThemeClicked"
-                BackgroundColor="#eee"
-                Padding="10" />
-
-            <Button Text="Dark"
-                Clicked="OnDarkThemeClicked"
-                BackgroundColor="#333"
-                TextColor="White"
-                Padding="10" />
-        </HorizontalStackLayout>
-
-        <BoxView HeightRequest="1"
-                 BackgroundColor="#CCCCCC"
-                 HorizontalOptions="Fill"
-                 Margin="0,10,0,0" />
-
-        <Button Text="Clear Favourite Stations"
-                BackgroundColor="#D9534F"
-                TextColor="White"
-                Clicked="OnClearFavoritesClicked"
-                CornerRadius="8"
-                Padding="12" />
-
-        <Label Text="This will remove all saved favourite stations."
-               TextColor="Gray"
-               FontSize="14"
+            <Label Text="Select Theme"
+               FontSize="20"
+               FontAttributes="Bold"
+               Margin="0,20,0,10" 
                HorizontalOptions="Center" />
 
-        <BoxView HeightRequest="1"
-                 BackgroundColor="#CCCCCC"
-                 HorizontalOptions="Fill"
-                 Margin="0,10,0,0" />
+            <HorizontalStackLayout Spacing="20" HorizontalOptions="Center">
+                <Button Text="System Default"
+                    Clicked="OnSystemThemeClicked"
+                    Padding="10" />
 
-        <VerticalStackLayout Padding="20" Spacing="16">
+                <Button Text="Light"
+                    Clicked="OnLightThemeClicked"
+                    BackgroundColor="#eee"
+                    Padding="10" />
 
-            <Label Text="About"
-           FontSize="22"
-           FontAttributes="Bold" />
+                <Button Text="Dark"
+                    Clicked="OnDarkThemeClicked"
+                    BackgroundColor="#333"
+                    TextColor="White"
+                    Padding="10" />
+            </HorizontalStackLayout>
 
-            <Label Text="This app uses the Radio Browser API to help you quickly find and listen to radio stations from around the world."
-           FontSize="14"
-           LineBreakMode="WordWrap" />
+            <BoxView HeightRequest="1"
+                     BackgroundColor="#CCCCCC"
+                     HorizontalOptions="Fill"
+                     Margin="0,10,0,0" />
 
-            <Label Text="API: https://api.radio-browser.info/"
-           FontSize="14"
-           TextColor="#888" />
+            <Label Text="Extra Search Countries"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   Margin="0,10,0,5"
+                   HorizontalOptions="Center" />
 
-            <Label Text="Audio playback runs on LibVLCSharp, the same engine behind VLC."
-           FontSize="14"
-           LineBreakMode="WordWrap" />
+            <CollectionView ItemsSource="{Binding OptionalCountries}"
+                ItemsLayout="VerticalGrid, 2"
+                Margin="0,0,0,10">
 
-            <Label Text="LibVLCSharp: https://docs.videolan.me/libvlcsharp/"
-           FontSize="14"
-           TextColor="#888" />
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <HorizontalStackLayout Spacing="6"
+                                   Padding="4,2"
+                                   VerticalOptions="Center">
 
-            <Label Text="Explore more SaharaHex creations at:"
-           FontSize="14" />
+                            <CheckBox IsChecked="{Binding IsEnabled}"
+                                  VerticalOptions="Center"
+                                  Margin="0,0,2,0" />
 
-            <Label Text="saharahex.uk"
-           FontSize="14"
-           TextColor="#6A4FFF"
-           FontAttributes="Bold" />
+                            <Label Text="{Binding Name}"
+                                   FontSize="16"
+                                   VerticalOptions="Center" />
+
+                        </HorizontalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+            </CollectionView>
+
+            <BoxView HeightRequest="1"
+                     BackgroundColor="#CCCCCC"
+                     HorizontalOptions="Fill"
+                     Margin="0,10,0,0" />
+
+            <Button Text="Clear Favourite Stations"
+                    BackgroundColor="#D9534F"
+                    TextColor="White"
+                    Clicked="OnClearFavoritesClicked"
+                    CornerRadius="8"
+                    Padding="12" />
+
+            <Label Text="This will remove all saved favourite stations."
+                   TextColor="Gray"
+                   FontSize="14"
+                   HorizontalOptions="Center" />
+
+            <BoxView HeightRequest="1"
+                     BackgroundColor="#CCCCCC"
+                     HorizontalOptions="Fill"
+                     Margin="0,10,0,0" />
+
+            <VerticalStackLayout Padding="20" Spacing="16">
+
+                <Label Text="About"
+               FontSize="22"
+               FontAttributes="Bold" />
+
+                <Label Text="This app uses the Radio Browser API to help you quickly find and listen to radio stations from around the world."
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <Label Text="API: https://api.radio-browser.info/"
+               FontSize="14"
+               TextColor="#888" />
+
+                <Label Text="Audio playback runs on LibVLCSharp, the same engine behind VLC."
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <Label Text="LibVLCSharp: https://docs.videolan.me/libvlcsharp/"
+               FontSize="14"
+               TextColor="#888" />
+
+                <Label Text="Explore more SaharaHex creations at:"
+               FontSize="14" />
+
+                <Label Text="saharahex.uk"
+               FontSize="14"
+               TextColor="#6A4FFF"
+               FontAttributes="Bold" />
+
+            </VerticalStackLayout>
 
         </VerticalStackLayout>
-
-    </VerticalStackLayout>
+    </ScrollView>
 
 </ContentPage>

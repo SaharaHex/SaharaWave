@@ -1,4 +1,5 @@
 using SaharaWave.Services;
+using SaharaWave.ViewModels;
 
 namespace SaharaWave.Pages;
 
@@ -9,6 +10,7 @@ public partial class SettingsPage : ContentPage
     public SettingsPage()
     {
         InitializeComponent();
+        BindingContext = new SettingsViewModel();
     }
 
     private async void OnClearFavoritesClicked(object sender, EventArgs e)
@@ -52,4 +54,11 @@ public partial class SettingsPage : ContentPage
         Application.Current.UserAppTheme = AppTheme.Unspecified;
     }
 
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+
+        if (BindingContext is SettingsViewModel vm)
+            vm.Save();   // Save all checkbox selections
+    }
 }

@@ -33,13 +33,13 @@ public class SearchViewModel : BindableObject
     public ICommand LoadMoreCommand { get; }
 
     public ObservableCollection<string> Countries { get; } =
-    new() { "Any", "United Kingdom", "United States", "Germany", "France" };
+    new() { "Any", "United Kingdom", "United States", "France", "Germany"};
 
     public ObservableCollection<string> Languages { get; } =
-        new() { "Any", "english", "spanish", "german", "french" };
+        new() { "Any", "english", "spanish", "french", "arabic", "german", "russian"};
 
     public ObservableCollection<string> Tags { get; } =
-        new() { "Any", "pop", "rock", "news", "jazz", "classical", "sports", "talk" };
+        new() { "Any", "pop", "classical", "jazz", "news", "rock", "sports", "talk" };
 
     public ObservableCollection<string> Codecs { get; } =
         new() { "Any", "MP3", "AAC", "OGG" };
@@ -132,6 +132,7 @@ public class SearchViewModel : BindableObject
     {
         // Bind LoadMoreCommand to async pagination logic
         LoadMoreCommand = new Command(async () => await LoadMoreAsync());
+        LoadExtraCountries();
     }
     public bool IsLoading
     {
@@ -265,4 +266,21 @@ public class SearchViewModel : BindableObject
         station.IsFavorite = _favorites.IsFavorite(station.StationUuid);
     });
 
+    private void LoadExtraCountries()
+    {
+        // Should match SettingsViewModel
+        var optional = new[]
+        {
+            "Canada", "Spain", "Italy", "Australia", "Brazil",
+            "Mexico", "Japan", "China", "South Africa", "Egypt",
+            "Malaysia","Nigeria", "Russia", "Jamaica", "Hong Kong", 
+            "Norway"
+        };
+
+        foreach (var country in optional)
+        {
+            if (UserSettingsService.IsCountryEnabled(country))
+                Countries.Add(country);
+        }
+    }
 }
