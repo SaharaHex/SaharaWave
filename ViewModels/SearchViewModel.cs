@@ -44,6 +44,9 @@ public class SearchViewModel : BindableObject
     public ObservableCollection<string> Codecs { get; } =
         new() { "Any", "MP3", "AAC", "OGG" };
 
+    private CancellationTokenSource _debounceCts;
+    private const int DebounceDelay = 1000; // 1 second
+
     /// <summary>
     /// Bindable Search Text
     /// </summary>
@@ -157,16 +160,40 @@ public class SearchViewModel : BindableObject
     /// <summary>
     /// Trigger search when filters or text change
     /// </summary>
-    private async void TriggerSearchIfTextPresent()
+    private void TriggerSearchIfTextPresent()
     {
-        if (string.IsNullOrWhiteSpace(SearchText))
-        {
-            StatusMessage = "Search text is empty";
-            return;
-        }
+        // Cancel previous debounce
+        _debounceCts?.Cancel();
+        _debounceCts = new CancellationTokenSource();
 
-        StatusMessage = ""; // clear previous message
-        await StartSearchAsync(SearchText.Trim());
+        _ = DebounceSearchAsync(_debounceCts.Token);
+    }
+
+    /// <summary>
+    /// Waits for a short debounce delay before executing the search.
+    /// </summary>
+    private async Task DebounceSearchAsync(CancellationToken token)
+    {
+        try
+        {
+            // Wait for user to stop typing
+            await Task.Delay(DebounceDelay, token);
+
+            if (string.IsNullOrWhiteSpace(SearchText))
+            {
+                StatusMessage = "Search text is empty";
+                Stations.Clear();
+                return;
+            }
+
+            StatusMessage = "Searching…";
+
+            await StartSearchAsync(SearchText.Trim());
+        }
+        catch (TaskCanceledException)
+        {
+            // User typed again — ignore
+        }
     }
 
     /// <summary>
@@ -195,7 +222,7 @@ public class SearchViewModel : BindableObject
         // Load first page of results
         await LoadMoreAsync();
 
-        StatusMessage = "";
+        //StatusMessage = "";
         IsLoading = false;
         _isBusy = false;
     }
@@ -235,7 +262,14 @@ public class SearchViewModel : BindableObject
         if (results.Count == 0)
         {
             _hasMoreResults = false;
-            StatusMessage = "No more stations";
+            if (_page == 0) // First page: nothing found at all
+            {
+                StatusMessage = "No stations found — try adding filters to narrow the search";
+            }
+            else // Later pages: user reached the end of the list
+            {                
+                StatusMessage = "No more stations";
+            }
             IsLoading = false;
             _isLoadingMore = false;
             return;
