@@ -47,14 +47,14 @@ public class FavoritesService
     }
 
     // Toggle favourite state
-    public void ToggleFavorite(RadioStation station)
+    public void ToggleFavorite(string stationUuid)
     {
         var favs = LoadFavorites();
 
-        if (favs.Contains(station.StationUuid))
-            favs.Remove(station.StationUuid);
+        if (favs.Contains(stationUuid))
+            favs.Remove(stationUuid);
         else
-            favs.Add(station.StationUuid);
+            favs.Add(stationUuid);
 
         SaveFavorites(favs);
     }

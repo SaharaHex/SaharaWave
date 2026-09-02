@@ -20,7 +20,7 @@ public partial class SearchPage : ContentPage
     private async void OnStationSelected(object sender, SelectionChangedEventArgs e)
     {
         // Ensure a valid station is selected
-        if (e.CurrentSelection.FirstOrDefault() is RadioStation station)
+        if (e.CurrentSelection.FirstOrDefault() is RadioStationLite station)
         {
             // Navigate to the player page for the selected station
             var audio = App.Services.GetService<AudioService>();

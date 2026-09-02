@@ -93,6 +93,12 @@ public partial class PlayerPage : ContentPage
         BindingContext = _vm;
     }
 
+    // Swich from Lite to Full RadioStation object
+    public PlayerPage(RadioStationLite lite, AudioService audio)
+    : this(lite.ToFull(), audio)
+    {
+    }
+
     // Pause / Resume
     private void OnPlayPauseClicked(object sender, EventArgs e)
     {
@@ -201,7 +207,7 @@ public partial class PlayerPage : ContentPage
 
     private void OnFavoriteClicked(object sender, EventArgs e)
     {
-        _favorites.ToggleFavorite(_station);
+        _favorites.ToggleFavorite(_station.StationUuid);
         _vm.IsFavorite = _favorites.IsFavorite(_station.StationUuid);
     }
 }

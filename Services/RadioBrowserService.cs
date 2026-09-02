@@ -7,7 +7,7 @@ namespace SaharaWave.Services;
 public class RadioBrowserService
 {
     // Shared HttpClient instance with a reasonable timeout
-    private readonly HttpClient _http = new HttpClient
+    private static readonly HttpClient _http = new HttpClient
     {
         Timeout = TimeSpan.FromSeconds(10)
     };
@@ -16,6 +16,7 @@ public class RadioBrowserService
     {
         // Radio Browser requires a meaningful User-Agent
         _http.DefaultRequestHeaders.UserAgent.ParseAdd("SaharaWave/1.0 (https://saharahex.uk)");
+        _http.DefaultRequestHeaders.AcceptEncoding.Add(new System.Net.Http.Headers.StringWithQualityHeaderValue("gzip"));
     }
 
     // List of RadioBrowser API mirrors for redundancy and failover
@@ -24,7 +25,12 @@ public class RadioBrowserService
         "https://de1.api.radio-browser.info",
         "https://nl1.api.radio-browser.info",
         "https://fr1.api.radio-browser.info",
-        "https://uk1.api.radio-browser.info"
+        "https://uk1.api.radio-browser.info",
+        "https://us1.api.radio-browser.info",
+        "https://ca1.api.radio-browser.info",
+        "https://at1.api.radio-browser.info",
+        "https://ch1.api.radio-browser.info",
+        "https://api.radio-browser.info" // global fallback
     };
 
     /// <summary>
@@ -32,48 +38,61 @@ public class RadioBrowserService
     /// Each mirror is attempted up to 3 times before falling back to the next.
     /// Returns an empty list if all mirrors fail.
     /// </summary>
-    public async Task<List<RadioStation>> SafeApiGetAsync(string path, Dictionary<string, object> parameters)
+    public async Task<List<RadioStation>> SafeApiGetAsync(string path, Dictionary<string, object> parameters, CancellationToken token = default)
     {
+        // Build query string once , Convert parameters into URL-encoded query string
+        var queryString = string.Join("&",
+            parameters.Select(kv => $"{kv.Key}={Uri.EscapeDataString(kv.Value.ToString())}"));
+
         foreach (var mirror in MIRRORS)
         {
-            var url = $"{mirror}{path}";
-
-            // Convert parameters into URL-encoded query string
-            var query = new FormUrlEncodedContent(parameters.ToDictionary(
-                kv => kv.Key,
-                kv => kv.Value.ToString()
-            ));
+            var fullUrl = $"{mirror}{path}?{queryString}";
+            Console.WriteLine($"Trying mirror: {fullUrl}");
 
             // Retry each mirror up to 3 times
             for (int attempt = 1; attempt <= 3; attempt++)
             {
                 try
-                {
-                    var fullUrl = $"{url}?{await query.ReadAsStringAsync()}";
-                    Console.WriteLine($"Requesting: {fullUrl}");
-
-                    var options = new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    };
-
+                {                    
+                    using var stream = await _http.GetStreamAsync(fullUrl, token)
+                                                  .ConfigureAwait(false);
                     // Attempt to fetch and deserialize JSON into RadioStation list
-                    var result = await _http.GetFromJsonAsync<List<RadioStation>>(fullUrl, options);
+                    var result = await JsonSerializer.DeserializeAsync<List<RadioStation>>(
+                        stream,
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true },
+                        token).ConfigureAwait(false);
 
                     if (result != null && result.Count > 0)
                     {
-                        Console.WriteLine($"Got {result.Count} stations from {url}");
+                        Console.WriteLine($"Success: {result.Count} stations from {mirror}");
                         return result;
                     }
+
+                    // If result is empty, no need to retry this mirror
+                    Console.WriteLine($"Empty result from {mirror}, moving on.");
+                    break;
                 }
-                catch (Exception ex)
+                catch (HttpRequestException ex)
                 {
-                    Console.WriteLine($"RadioBrowser error on {url}: {ex.Message}");
+                    // Network/DNS failure → move to next mirror immediately
+                    Console.WriteLine($"Mirror failed (network): {mirror} - {ex.Message}");
+                    break;
+                }
+                catch (TaskCanceledException)
+                {
+                    // Timeout → move to next mirror
+                    Console.WriteLine($"Mirror timed out: {mirror}");
+                    break;
+                }
+                catch (Exception ex) when (attempt == 3)
+                {
+                    // Only log on final attempt
+                    Console.WriteLine($"Mirror failed after retries: {mirror} - {ex.Message}");
                 }
             }
         }
 
-        // All mirrors failed — return empty result
+        Console.WriteLine("All mirrors failed."); // All mirrors failed — return empty result
         return new List<RadioStation>();
     }
 
@@ -133,49 +152,77 @@ public class RadioBrowserService
     /// <summary>
     /// Search stations by filter options (if null set to Any).
     /// </summary>
-    public async Task<List<RadioStation>> SearchStationsAsync(StationSearchFilters filters)
+    public async Task<List<RadioStationLite>> SearchStationsAsync(StationSearchFilters filters)
     {
-        // Fetch a larger chunk from API to avoid missing valid matches
-        const int ApiFetchLimit = 20000;
+        const int BatchSize = 10000;
+        const int TotalBatches = 3; // Run in three batches
 
-        var query = new Dictionary<string, object>
+        var allResults = new List<RadioStationLite>();
+
+        for (int batch = 0; batch < TotalBatches; batch++)
         {
-            ["name_like"] = filters.Query,
-            ["hidebroken"] = "true",
-            ["limit"] = ApiFetchLimit.ToString(),
-            ["offset"] = "0" // always fetch from start
-        };
+            int offset = batch * BatchSize;
 
-        if (!string.IsNullOrWhiteSpace(filters.Country))
-            query["country"] = filters.Country;
+            var query = new Dictionary<string, object>
+            {
+                ["name_like"] = filters.Query,
+                ["hidebroken"] = "true",
+                ["limit"] = BatchSize.ToString(),
+                ["offset"] = offset.ToString()
+            };
 
-        if (!string.IsNullOrWhiteSpace(filters.Language))
-            query["language"] = filters.Language;
+            if (!string.IsNullOrWhiteSpace(filters.Country))
+                query["country"] = filters.Country;
 
-        if (!string.IsNullOrWhiteSpace(filters.Tag) && filters.Tag != "Any")
-            query["tag"] = filters.Tag;
+            if (!string.IsNullOrWhiteSpace(filters.Language))
+                query["language"] = filters.Language;
 
-        if (!string.IsNullOrWhiteSpace(filters.Codec))
-            query["codec"] = filters.Codec;
+            if (!string.IsNullOrWhiteSpace(filters.Tag) && filters.Tag != "Any")
+                query["tag"] = filters.Tag;
 
-        var results = await SafeApiGetAsync("/json/stations/search", query);
+            if (!string.IsNullOrWhiteSpace(filters.Codec))
+                query["codec"] = filters.Codec;
 
-        // Local name filtering
-        if (!string.IsNullOrWhiteSpace(filters.Query))
-        {
-            results = results
-                .Where(s => !string.IsNullOrWhiteSpace(s.Name) &&
-                            s.Name.StartsWith(filters.Query, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            var batchResults = await SafeApiGetAsync("/json/stations/search", query);
+
+            if (batchResults.Count == 0)
+                break; // no more results available
+
+            // Convert to Lite + filter immediately (Android-friendly)
+            foreach (var s in batchResults)
+            {
+                if (string.IsNullOrWhiteSpace(s.Name))
+                    continue;
+
+                if (!string.IsNullOrWhiteSpace(filters.Query) &&
+                    !s.Name.StartsWith(filters.Query, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var lite = new RadioStationLite
+                {
+                    StationUuid = s.StationUuid,
+                    Name = s.Name,
+                    Country = s.Country,
+                    Bitrate = s.Bitrate,
+                    Favicon = s.Favicon,
+                    UrlResolved = s.UrlResolved,
+                    IsFavorite = s.IsFavorite
+                };
+
+                allResults.Add(lite);
+            }
+
+            // Stop early if we already have enough for paging
+            if (allResults.Count >= (filters.Page + 1) * filters.Limit)
+                break;
         }
 
         // Apply paging locally
-        return results
+        return allResults
             .Skip(filters.Page * filters.Limit)
             .Take(filters.Limit)
             .ToList();
     }
-
 
     /// <summary>
     /// Fetches a single radio station from the RadioBrowser API using its UUID.

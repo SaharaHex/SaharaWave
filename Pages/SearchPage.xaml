@@ -77,7 +77,7 @@
             SelectionChanged="OnStationSelected">
 
             <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:RadioStation">
+                <DataTemplate x:DataType="models:RadioStationLite">
                     <Border
                         x:Name="StationBorder"
                         Style="{StaticResource SearchResultCardStyle}"

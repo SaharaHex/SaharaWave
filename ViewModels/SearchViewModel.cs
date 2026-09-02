@@ -27,7 +27,7 @@ public class SearchViewModel : BindableObject
     private string _statusMessage = "";
 
     // Collection bound to the UI list of stations
-    public ObservableCollection<RadioStation> Stations { get; } = new();
+    public ObservableCollection<RadioStationLite> Stations { get; } = new();
 
     // Command used by the UI to trigger pagination
     public ICommand LoadMoreCommand { get; }
@@ -260,9 +260,9 @@ public class SearchViewModel : BindableObject
     /// <summary>
     /// Toggle favorite station selection
     /// </summary>
-    public ICommand ToggleFavoriteCommand => new Command<RadioStation>(station =>
+    public ICommand ToggleFavoriteCommand => new Command<RadioStationLite>(station =>
     {
-        _favorites.ToggleFavorite(station);
+        _favorites.ToggleFavorite(station.StationUuid);
         station.IsFavorite = _favorites.IsFavorite(station.StationUuid);
     });
 
