@@ -35,6 +35,11 @@ public class SearchViewModel : BindableObject
     public ObservableCollection<string> Countries { get; } =
     new() { "Any", "United Kingdom", "United States", "France", "Germany"};
 
+    private readonly string[] DefaultCountries =
+    {
+        "Any", "United Kingdom", "United States", "France", "Germany"
+    };
+
     public ObservableCollection<string> Languages { get; } =
         new() { "Any", "english", "spanish", "french", "arabic", "german", "russian"};
 
@@ -300,21 +305,35 @@ public class SearchViewModel : BindableObject
         station.IsFavorite = _favorites.IsFavorite(station.StationUuid);
     });
 
+    /// <summary>
+    /// Load built-in + custom enabled countries
+    /// </summary>
     private void LoadExtraCountries()
     {
-        // Should match SettingsViewModel
-        var optional = new[]
-        {
-            "Canada", "Spain", "Italy", "Australia", "Brazil",
-            "Mexico", "Japan", "China", "South Africa", "Egypt",
-            "Malaysia","Nigeria", "Russia", "Jamaica", "Hong Kong", 
-            "Norway"
-        };
+        Countries.Clear();
 
-        foreach (var country in optional)
+        // Add default countries
+        foreach (var c in DefaultCountries)
+            Countries.Add(c);
+
+        // Add enabled built-in + custom countries
+        var enabled = UserSettingsService.GetAllEnabledCountries();
+
+        foreach (var country in enabled)
         {
-            if (UserSettingsService.IsCountryEnabled(country))
+            if (!Countries.Contains(country))
                 Countries.Add(country);
         }
     }
+
+    /// <summary>
+    /// Reload built-in + custom enabled countries
+    /// </summary>
+    public void ReloadCountries()
+    {
+        LoadExtraCountries();
+        SelectedCountry = "Any"; // default
+    }
+
+
 }

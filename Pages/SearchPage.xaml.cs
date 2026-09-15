@@ -66,6 +66,29 @@ public partial class SearchPage : ContentPage
         }
     }
 
+    private void OnReloadCountriesClicked(object sender, EventArgs e)
+    {
+        _vm.ReloadCountries();
+    }
+
+    private void OnReloadPressed(object sender, EventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            btn.ScaleTo(1.2, 100); // Slight zoom
+            btn.Opacity = 0.6;     // Dim effect
+        }
+    }
+
+    private void OnReloadReleased(object sender, EventArgs e)
+    {
+        if (sender is Button btn)
+        {
+            btn.ScaleTo(1.0, 100); // Back to normal
+            btn.Opacity = 1.0;
+        }
+    }
+
     private async void OnBackClicked(object sender, EventArgs e)
     {
         await Navigation.PopAsync();

@@ -1,42 +1,95 @@
 ﻿using SaharaWave.Models;
 using SaharaWave.Services;
 using System.Collections.ObjectModel;
+using System.Windows.Input;
 
 namespace SaharaWave.ViewModels;
 
 public class SettingsViewModel : BindableObject
 {
     public ObservableCollection<SelectableCountry> OptionalCountries { get; }
+        = new ObservableCollection<SelectableCountry>();
+
+    public ICommand DeleteCountryCommand { get; }
 
     public SettingsViewModel()
     {
-        // Extra Search Countries, If edited update LoadExtraCountries in SearchViewModel
-        OptionalCountries = new ObservableCollection<SelectableCountry>
-        {
-            new() { Name = "Canada", IsEnabled = UserSettingsService.IsCountryEnabled("Canada") },
-            new() { Name = "Spain", IsEnabled = UserSettingsService.IsCountryEnabled("Spain") },
-            new() { Name = "Italy", IsEnabled = UserSettingsService.IsCountryEnabled("Italy") },
-            new() { Name = "Australia", IsEnabled = UserSettingsService.IsCountryEnabled("Australia") },
-            new() { Name = "Brazil", IsEnabled = UserSettingsService.IsCountryEnabled("Brazil") },
-            new() { Name = "Mexico", IsEnabled = UserSettingsService.IsCountryEnabled("Mexico") },
-            new() { Name = "Japan", IsEnabled = UserSettingsService.IsCountryEnabled("Japan") },
-            new() { Name = "China", IsEnabled = UserSettingsService.IsCountryEnabled("China") },
-            new() { Name = "South Africa", IsEnabled = UserSettingsService.IsCountryEnabled("South Africa") },
-            new() { Name = "Egypt", IsEnabled = UserSettingsService.IsCountryEnabled("Egypt") },
-            new() { Name = "Malaysia", IsEnabled = UserSettingsService.IsCountryEnabled("Malaysia") },
-            new() { Name = "Nigeria", IsEnabled = UserSettingsService.IsCountryEnabled("Nigeria") },
-            new() { Name = "Russia", IsEnabled = UserSettingsService.IsCountryEnabled("Russia") },
-            new() { Name = "Jamaica", IsEnabled = UserSettingsService.IsCountryEnabled("Jamaica") },
-            new() { Name = "Hong Kong", IsEnabled = UserSettingsService.IsCountryEnabled("Hong Kong") },
-            new() { Name = "Norway", IsEnabled = UserSettingsService.IsCountryEnabled("Norway") }
-        };
+        DeleteCountryCommand = new Command<string>(DeleteCountry);
 
-        // Sort alphabetically
-        OptionalCountries = new ObservableCollection<SelectableCountry>(
-            OptionalCountries.OrderBy(c => c.Name)
-        );
+        LoadCountries();
     }
 
+    /// <summary>
+    /// Loads all countries into the collection:
+    /// - Built‑in countries from UserSettingsService
+    /// - Custom countries stored in JSON
+    /// Applies enabled flags and sorts the final list.
+    /// </summary>
+    private void LoadCountries()
+    {
+        OptionalCountries.Clear();
+
+        // Load built-in
+        foreach (var name in UserSettingsService.BuiltInCountries)
+        {
+            OptionalCountries.Add(new SelectableCountry
+            {
+                Name = name,
+                IsEnabled = UserSettingsService.IsCountryEnabled(name),
+                IsCustom = false
+            });
+        }
+
+        // Load custom from JSON
+        foreach (var name in UserSettingsService.LoadCustomCountries())
+        {
+            OptionalCountries.Add(new SelectableCountry
+            {
+                Name = name,
+                IsEnabled = UserSettingsService.IsCountryEnabled(name),
+                IsCustom = true
+            });
+        }
+
+        SortCountries();
+    }
+
+    /// <summary>
+    /// Sorts the country list alphabetically
+    /// </summary>
+    public void SortCountries()
+    {
+        var sorted = OptionalCountries.OrderBy(c => c.Name).ToList();
+
+        OptionalCountries.Clear();
+        foreach (var c in sorted)
+            OptionalCountries.Add(c);
+    }
+
+    /// <summary>
+    /// Removes a country from the list. If the country is custom,
+    /// it also removes the entry from JSON storage via UserSettingsService.
+    /// </summary>
+    private void DeleteCountry(string name)
+    {
+        var item = OptionalCountries.FirstOrDefault(c =>
+            c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+        if (item == null)
+            return;
+
+        OptionalCountries.Remove(item);
+
+        if (item.IsCustom)
+            UserSettingsService.RemoveCustomCountry(name);
+
+        SortCountries();
+    }
+
+    /// <summary>
+    /// Saves all country enabled/disabled states to preferences.
+    /// Called when the Settings page disappears.
+    /// </summary>
     public void Save()
     {
         foreach (var c in OptionalCountries)

@@ -64,6 +64,15 @@
                 ItemsSource="{Binding Codecs}"
                 SelectedItem="{Binding SelectedCodec}" />
 
+            <Button
+                Text="⟳"
+                FontSize="21"
+                BackgroundColor="Transparent"
+                TextColor="{AppThemeBinding Light=LightBlue, Dark=LightGray}"
+                Clicked="OnReloadCountriesClicked"
+                Pressed="OnReloadPressed"
+                Released="OnReloadReleased" />
+
         </HorizontalStackLayout>
 
         <!-- Infinite scrolling CollectionView -->

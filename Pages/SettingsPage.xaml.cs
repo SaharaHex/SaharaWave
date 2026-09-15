@@ -1,3 +1,4 @@
+using SaharaWave.Models;
 using SaharaWave.Services;
 using SaharaWave.ViewModels;
 
@@ -60,5 +61,46 @@ public partial class SettingsPage : ContentPage
 
         if (BindingContext is SettingsViewModel vm)
             vm.Save();   // Save all checkbox selections
+    }
+
+    private async void OnAddCountryClicked(object sender, EventArgs e)
+    {
+        string name = CustomCountryEntry.Text?.Trim();
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            await DisplayAlertAsync("Error", "Please enter a valid country name.", "OK");
+            return;
+        }
+
+        // Ensure first letter is uppercase
+        name = char.ToUpper(name[0]) + name.Substring(1);
+
+        if (BindingContext is SettingsViewModel vm)
+        {
+            // Prevent duplicates
+            if (vm.OptionalCountries.Any(c =>
+                c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+            {
+                await DisplayAlertAsync("Info", "This country is already in the list.", "OK");
+                return;
+            }
+
+            // Add new selectable country
+            vm.OptionalCountries.Add(new SelectableCountry
+            {
+                Name = name,
+                IsEnabled = true,
+                IsCustom = true
+            });
+
+            vm.SortCountries();
+
+            // Save immediately to JSON + enable flag
+            UserSettingsService.AddCustomCountry(name);
+
+            CustomCountryEntry.Text = "";
+            await DisplayAlertAsync("Added", $"{name} has been added.", "OK");
+        }
     }
 }

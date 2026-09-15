@@ -9,5 +9,8 @@ namespace SaharaWave.Models
     {
         public string Name { get; set; }
         public bool IsEnabled { get; set; }
+
+        // mark custom countries
+        public bool IsCustom { get; set; }
     }
 }
