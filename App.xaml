@@ -13,6 +13,7 @@
 
             <converters:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
             <converters:FaviconFallbackConverter x:Key="FaviconFallbackConverter" />
+            <converters:BoolToStatusConverter x:Key="BoolToStatusConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

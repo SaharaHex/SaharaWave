@@ -68,5 +68,30 @@ namespace SaharaWave.Converters
         }
     }
 
+    /// <summary>
+    /// Converts a boolean stream status value into a user-friendly string
+    /// suitable for display in the Player page.
+    /// </summary>
+    public class BoolToStatusConverter : IValueConverter
+    {
+        public object Convert(
+            object value,
+            Type targetType,
+            object parameter,
+            CultureInfo culture)
+        {
+            return value is bool b && b
+                ? "✅ Online"
+                : "❌ Offline";
+        }
 
+        public object ConvertBack(
+            object value,
+            Type targetType,
+            object parameter,
+            CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
 }
