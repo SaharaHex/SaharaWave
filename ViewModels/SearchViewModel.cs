@@ -332,7 +332,7 @@ public class SearchViewModel : BindableObject
     public void ReloadCountries()
     {
         LoadExtraCountries();
-        SelectedCountry = "Any"; // default
+        SelectedCountry = SelectedLanguage = SelectedTag = SelectedCodec = "Any"; // default
     }
 
 

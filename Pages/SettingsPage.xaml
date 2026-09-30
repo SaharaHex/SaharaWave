@@ -177,11 +177,11 @@
                 FontAttributes="Bold"
                 VerticalOptions="Center" />
 
-                <Label Text="SaharaWave retrieves up to 30,000 stations, split into three batches during search."
+                <Label Text="SaharaWave retrieves up to 30,000 stations, split into three batches during a search."
                FontSize="14"
                LineBreakMode="WordWrap" />
 
-                <Label Text="Search uses the API’s name_like filter, which only matches stations where the search text appears at the start of the station name. This means the wildcard is applied after your search term, not before or around it."
+                <Label Text="To improve search results, SaharaWave performs a broader API search and then applies additional filtering locally. Search terms are split into individual words, and stations are matched when all search words appear anywhere in the station name, regardless of order or position."
                FontSize="14"
                LineBreakMode="WordWrap" />
 
@@ -192,11 +192,11 @@
                 <VerticalStackLayout Spacing="6">
 
                     <HorizontalStackLayout>
-                        <Label Text="“5 Live” → ✖️ no results" FontSize="16" />
+                        <Label Text="“5 Live” → ✔️ finds stations" FontSize="16" />
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout>
-                        <Label Text="“Radio 5” → ✖️ no results" FontSize="16" />
+                        <Label Text="“Radio 5” → ✔️ finds stations" FontSize="16" />
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout>
@@ -213,7 +213,7 @@
 
                 </VerticalStackLayout>
 
-                <Label Text="Search is not case sensitive — uppercase and lowercase work the same."
+                <Label Text="Search is not case-sensitive, so uppercase and lowercase searches produce the same results."
                 FontSize="14"
                 LineBreakMode="WordWrap" />
 

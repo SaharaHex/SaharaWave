@@ -194,9 +194,19 @@ public class RadioBrowserService
                 if (string.IsNullOrWhiteSpace(s.Name))
                     continue;
 
-                if (!string.IsNullOrWhiteSpace(filters.Query) &&
-                    !s.Name.StartsWith(filters.Query, StringComparison.OrdinalIgnoreCase))
-                    continue;
+                if (!string.IsNullOrWhiteSpace(filters.Query))
+                {
+                    var searchWords = filters.Query
+                        .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+                    bool matches = searchWords.All(word =>
+                        s.Name.Contains(
+                            word,
+                            StringComparison.OrdinalIgnoreCase));
+
+                    if (!matches)
+                        continue;
+                }
 
                 var lite = new RadioStationLite
                 {

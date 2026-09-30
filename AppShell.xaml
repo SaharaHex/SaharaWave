@@ -11,7 +11,14 @@
         <ShellContent
             Title="Home"
             ContentTemplate="{DataTemplate local:MainPage}"
-            Route="MainPage" />
+            Route="MainPage">
+            <ShellContent.Icon>
+                <FontImageSource
+                    Glyph="&#xE88A;"
+                    FontFamily="MaterialIcons"
+                    Size="24" />
+            </ShellContent.Icon>  
+        </ShellContent>
 
         <ShellContent
             Title="Settings"

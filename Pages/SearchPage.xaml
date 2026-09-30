@@ -48,30 +48,53 @@
         <!-- Filter bar -->
         <HorizontalStackLayout Grid.Row="1" Spacing="12">
 
-            <Picker Title="Country"
-                ItemsSource="{Binding Countries}"
-                SelectedItem="{Binding SelectedCountry}" />
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Country"
+                    IsVisible="{OnPlatform Android=True, WinUI=False}" />
+                <Picker Title="Country"
+                    WidthRequest="{OnPlatform Android=70, WinUI=100}"
+                    ItemsSource="{Binding Countries}"
+                    SelectedItem="{Binding SelectedCountry}" />
+            </VerticalStackLayout>
 
-            <Picker Title="Language"
-                ItemsSource="{Binding Languages}"
-                SelectedItem="{Binding SelectedLanguage}" />
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Language"
+                    IsVisible="{OnPlatform Android=True, WinUI=False}" />
+                <Picker Title="Languages"
+                    WidthRequest="{OnPlatform Android=80, WinUI=100}"
+                    ItemsSource="{Binding Languages}"
+                    SelectedItem="{Binding SelectedLanguage}" />
+            </VerticalStackLayout>
 
-            <Picker Title="Tag"
-                ItemsSource="{Binding Tags}"
-                SelectedItem="{Binding SelectedTag}" />
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Tag"
+                    IsVisible="{OnPlatform Android=True, WinUI=False}" />
+                <Picker Title="Tags"
+                    WidthRequest="{OnPlatform Android=50, WinUI=100}"                      
+                    ItemsSource="{Binding Tags}"
+                    SelectedItem="{Binding SelectedTag}" />
+            </VerticalStackLayout>
 
-            <Picker Title="Codec"
-                ItemsSource="{Binding Codecs}"
-                SelectedItem="{Binding SelectedCodec}" />
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Codec"
+                    IsVisible="{OnPlatform Android=True, WinUI=False}" />
+                <Picker Title="Codec"
+                    WidthRequest="{OnPlatform Android=50, WinUI=100}"   
+                    ItemsSource="{Binding Codecs}"
+                    SelectedItem="{Binding SelectedCodec}" />
+            </VerticalStackLayout>
 
-            <Button
-                Text="⟳"
-                FontSize="21"
-                BackgroundColor="Transparent"
-                TextColor="{AppThemeBinding Light=LightBlue, Dark=LightGray}"
-                Clicked="OnReloadCountriesClicked"
-                Pressed="OnReloadPressed"
-                Released="OnReloadReleased" />
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Reset"/>                
+                <Button
+                    Text="⟳"
+                    FontSize="21"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light=LightBlue, Dark=LightGray}"
+                    Clicked="OnReloadCountriesClicked"
+                    Pressed="OnReloadPressed"
+                    Released="OnReloadReleased" />
+            </VerticalStackLayout>                
 
         </HorizontalStackLayout>
 

@@ -75,7 +75,7 @@ public partial class SearchPage : ContentPage
     {
         if (sender is Button btn)
         {
-            btn.ScaleTo(1.2, 100); // Slight zoom
+            _ = btn.ScaleToAsync(1.2, 100); // Slight zoom
             btn.Opacity = 0.6;     // Dim effect
         }
     }
@@ -84,7 +84,7 @@ public partial class SearchPage : ContentPage
     {
         if (sender is Button btn)
         {
-            btn.ScaleTo(1.0, 100); // Back to normal
+            _ = btn.ScaleToAsync(1.0, 100); // Back to normal
             btn.Opacity = 1.0;
         }
     }
