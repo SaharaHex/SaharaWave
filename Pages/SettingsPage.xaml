@@ -66,11 +66,10 @@
                                    HorizontalOptions="StartAndExpand" />
 
                             <!-- Delete Button (only visible for custom countries) -->
-                            <Button Text="Delete"
-                                    BackgroundColor="#D9534F"
-                                    TextColor="White"
-                                    Padding="6"
-                                    CornerRadius="6"
+                            <Button Text="🗑️"
+                                    BackgroundColor="Transparent"
+                                    ToolTipProperties.Text="Delete custom country"
+                                    CornerRadius="20"
                                     IsVisible="{Binding IsCustom}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=DeleteCountryCommand}"
                                     CommandParameter="{Binding Name}" />
