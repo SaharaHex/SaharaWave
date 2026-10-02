@@ -13,7 +13,8 @@
 
             <Label Text="SaharaWave"
                    Style="{StaticResource Headline}"
-                   SemanticProperties.HeadingLevel="Level1" />
+                   SemanticProperties.HeadingLevel="Level1"
+                   TextColor="{StaticResource SaharaGold}" />
 
             <Label
                 Text="Search for a Radio station and listen to it"
