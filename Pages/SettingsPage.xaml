@@ -96,6 +96,9 @@
                          BackgroundColor="#6A4FFF"
                          TextColor="White"
                          Padding="10" />
+
+                <!--<Button Text="Export Countries"
+                        Clicked="OnExportCountriesClicked" />-->
             </HorizontalStackLayout>
 
 
@@ -213,6 +216,49 @@
                 </VerticalStackLayout>
 
                 <Label Text="Search is not case-sensitive, so uppercase and lowercase searches produce the same results."
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="🌍 Custom Country Entries"
+                FontSize="22"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+                <Label Text="SaharaWave allows additional countries to be added to the available country filter list. Custom countries are validated against the official Radio Browser country database before they can be added. Only country names that exist in the Radio Browser country list are accepted."
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="Examples"
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <VerticalStackLayout Spacing="6">
+
+                    <HorizontalStackLayout>
+                        <Label Text="“Netherlands” → ✖️ not recognised" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“The Netherlands” → ✔️ accepted" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“UAE” →  ✖ not recognised" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“The United Arab Emirates” → ✔️ accepted" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+
+                <Label Text="The validation list is generated from:"
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="de1.api.radio-browser.info/json/countries" FontSize="14"  TextColor="#888"/>
+
+                <Label Text="⚠️ The country list is not updated automatically while using the application. New countries, name changes, or corrections added to Radio Browser after a SaharaWave release may not be recognised until a newer version of the application is published."
                 FontSize="14"
                 LineBreakMode="WordWrap" />
 

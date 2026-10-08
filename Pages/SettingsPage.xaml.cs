@@ -73,8 +73,25 @@ public partial class SettingsPage : ContentPage
             return;
         }
 
-        // Ensure first letter is uppercase
-        name = char.ToUpper(name[0]) + name.Substring(1);
+        var countries = await RadioBrowserService.LoadCountriesAsync();
+
+        var match = countries.FirstOrDefault(
+            c => c.Name.Equals(
+            name,
+            StringComparison.OrdinalIgnoreCase));
+
+        if (match == null)
+        {
+            await DisplayAlertAsync(
+                "Invalid Country",
+                $"'{name}' is not a recognised Radio Browser country.",
+                "OK");
+
+            return;
+        }
+
+        // Use the official name from countries.json
+        name = match.Name;
 
         if (BindingContext is SettingsViewModel vm)
         {
@@ -102,5 +119,18 @@ public partial class SettingsPage : ContentPage
             CustomCountryEntry.Text = "";
             await DisplayAlertAsync("Added", $"{name} has been added.", "OK");
         }
+    }
+
+    // Only used to import up to date countries list
+    private async void OnExportCountriesClicked(object sender, EventArgs e)
+    {
+        var service = new RadioBrowserService();
+
+        await service.ExportCountriesJsonAsync();
+
+        await DisplayAlertAsync(
+            "Done",
+            "countries.json exported",
+            "OK");
     }
 }

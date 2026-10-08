@@ -50,7 +50,7 @@ public class SearchViewModel : BindableObject
         new() { "Any", "MP3", "AAC", "OGG" };
 
     private CancellationTokenSource _debounceCts;
-    private const int DebounceDelay = 1000; // 1 second
+    private const int DebounceDelay = 2000; // 2 second
 
     /// <summary>
     /// Bindable Search Text

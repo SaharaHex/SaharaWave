@@ -254,4 +254,120 @@ public class RadioBrowserService
             return null;
         }
     }
+
+    /// <summary>
+    /// Downloads the current list of countries from the Radio Browser API.
+    ///
+    /// The request is attempted against all configured API mirrors until
+    /// a successful response is received. Country names are used for
+    /// validation and lookup within SaharaWave.
+    ///
+    /// Returns:
+    ///     A list of RadioBrowserCountry objects when successful.
+    ///     An empty list if all mirrors fail.
+    /// </summary>
+    public async Task<List<RadioBrowserCountry>> GetCountriesAsync(
+    CancellationToken token = default)
+    {
+        foreach (var mirror in MIRRORS)
+        {
+            try
+            {
+                var url = $"{mirror}/json/countries";
+
+                using var stream = await _http.GetStreamAsync(url, token);
+
+                var result =
+                    await JsonSerializer.DeserializeAsync<List<RadioBrowserCountry>>(
+                        stream,
+                        new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        },
+                        token);
+
+                if (result?.Count > 0)
+                    return result;
+            }
+            catch
+            {
+            }
+        }
+
+        return [];
+    }
+
+    /// <summary>
+    /// Downloads the latest country list from Radio Browser and exports it
+    /// as a formatted JSON file.
+    ///
+    /// The exported file can be copied into:
+    ///     Resources\Raw\countries.json
+    ///
+    /// This allows SaharaWave to validate country names locally without
+    /// requiring an internet connection.
+    ///
+    /// In DEBUG builds the generated file is automatically opened for
+    /// convenience.
+    /// </summary>
+    public async Task ExportCountriesJsonAsync()
+    {
+        var countries = await GetCountriesAsync();
+
+        var json = JsonSerializer.Serialize(
+            countries.OrderBy(c => c.Name),
+            new JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+
+        var path = Path.Combine(
+            FileSystem.AppDataDirectory,
+            "countries.json");
+
+        await File.WriteAllTextAsync(path, json);
+
+        Console.WriteLine(path);
+
+        #if DEBUG
+                await Launcher.Default.OpenAsync(
+                new OpenFileRequest
+                {
+                    File = new ReadOnlyFile(path)
+                });
+        #endif
+    }
+
+    /// <summary>
+    /// Loads the bundled countries.json file from the application package.
+    ///
+    /// This method is used to validate custom country names entered by
+    /// the user. The returned country names match the official Radio Browser
+    /// naming and capitalisation exactly.
+    ///
+    /// Returns:
+    ///     A list of RadioBrowserCountry objects.
+    ///     An empty list if deserialization fails.
+    /// </summary>
+    public static async Task<List<RadioBrowserCountry>> LoadCountriesAsync()
+    {
+        using var stream =
+            await FileSystem.OpenAppPackageFileAsync(
+                "countries.json");
+
+        using var reader =
+            new StreamReader(stream);
+
+        var json =
+            await reader.ReadToEndAsync();
+
+        return JsonSerializer.Deserialize<
+            List<RadioBrowserCountry>>(
+                json,
+                new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                })
+                ?? [];
+    }
 }
