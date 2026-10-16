@@ -12,6 +12,11 @@ public partial class SettingsPage : ContentPage
     {
         InitializeComponent();
         BindingContext = new SettingsViewModel();
+
+        var volume = Preferences.Get("DefaultVolume", 70);
+
+        DefaultVolumeSlider.Value = volume;
+        DefaultVolumeLabel.Text = $"{volume}%";
     }
 
     private async void OnClearFavoritesClicked(object sender, EventArgs e)
@@ -132,5 +137,15 @@ public partial class SettingsPage : ContentPage
             "Done",
             "countries.json exported",
             "OK");
+    }
+
+    // Set default volume
+    private void OnDefaultVolumeChanged(object sender, ValueChangedEventArgs e)
+    {
+        int volume = (int)e.NewValue;
+
+        Preferences.Set("DefaultVolume", volume);
+
+        DefaultVolumeLabel.Text = $"{volume}%";
     }
 }

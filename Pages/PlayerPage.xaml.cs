@@ -53,11 +53,16 @@ public partial class PlayerPage : ContentPage
         _silenceTimer.Tick += CheckForSilence;
         _silenceTimer.Start();
 
-        // Default volume
-        _audio.SetVolume(70);
+        // User-selected default volume
+        int defaultVolume =
+            Preferences.Get("DefaultVolume", 70);
 
+        VolumeSlider.Value = defaultVolume;
+        VolumeLabel.Text = $"Volume: {defaultVolume}";
+       
         // Start playback
         _audio.Play(_currentStreamUrl);
+        _audio.SetVolume(defaultVolume);
 
         _station = station;
 
