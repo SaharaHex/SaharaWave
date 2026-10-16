@@ -391,12 +391,12 @@
                 FontSize="12"
                 LineBreakMode="WordWrap" />
 
-                <Label Text="🌐 Open Source"
+                <Label Text="🌐 Source Available (Personal Use Licence)"
                 FontSize="22"
                 FontAttributes="Bold"
                 VerticalOptions="Center" />
 
-                <Label Text="The source code for SaharaWave is publicly available on GitHub:"
+                <Label Text="The source code for SaharaWave is publicly available on GitHub for educational, personal, and non-commercial use, subject to the project's license terms."
                 FontSize="12"
                 LineBreakMode="WordWrap" />
 
