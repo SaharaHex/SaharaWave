@@ -1,4 +1,5 @@
-﻿using SaharaWave.Models;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using SaharaWave.Models;
 using SaharaWave.Services;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
@@ -12,9 +13,13 @@ public class SettingsViewModel : BindableObject
 
     public ICommand DeleteCountryCommand { get; }
 
+    private bool _useGridFavorites;
+
     public SettingsViewModel()
     {
         DeleteCountryCommand = new Command<string>(DeleteCountry);
+
+        _useGridFavorites = Preferences.Get("UseGridFavorites", false);
 
         LoadCountries();
     }
@@ -94,5 +99,21 @@ public class SettingsViewModel : BindableObject
     {
         foreach (var c in OptionalCountries)
             UserSettingsService.SetCountryEnabled(c.Name, c.IsEnabled);
+    }
+
+    public bool UseGridFavorites
+    {
+        get => _useGridFavorites;
+        set
+        {
+            if (_useGridFavorites == value)
+                return;
+
+            _useGridFavorites = value;
+
+            Preferences.Set("UseGridFavorites", value);
+
+            OnPropertyChanged();
+        }
     }
 }

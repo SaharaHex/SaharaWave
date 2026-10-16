@@ -36,7 +36,8 @@
                Style="{StaticResource SubHeadline}"
                SemanticProperties.HeadingLevel="Level2" />
 
-            <CollectionView ItemsSource="{Binding FavoriteStations}">
+            <CollectionView ItemsSource="{Binding FavoriteStations}"
+                            IsVisible="{Binding UseGridFavorites, Converter={StaticResource InverseBoolConverter}}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
 
@@ -69,6 +70,50 @@
 
                                 <Button Text="Play"
                                         Clicked="OnPlayClicked"
+                                        CommandParameter="{Binding}" />
+                            </VerticalStackLayout>
+
+                        </Border>
+
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <CollectionView ItemsSource="{Binding FavoriteStations}"
+                IsVisible="{Binding UseGridFavorites}">
+
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical"
+                         Span="{OnPlatform Android=2, WinUI=3}" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+
+                        <Border
+                            Padding="10"
+                            Margin="5"
+                            StrokeShape="RoundRectangle 8">
+
+                            <VerticalStackLayout
+                                Spacing="8"
+                                HorizontalOptions="Center">
+
+                                <Image Source="{Binding Favicon,
+                                       Converter={StaticResource FaviconFallbackConverter}}"
+                                       WidthRequest="48"
+                                       HeightRequest="48" />
+
+                                <Label Text="{Binding Name}"
+                                       HorizontalTextAlignment="Center"
+                                       FontAttributes="Bold"
+                                       FontSize="14"
+                                       MaxLines="2"
+                                       LineBreakMode="TailTruncation" />
+
+                                <Button Text="Play"
+                                        Clicked="OnPlayClicked"
+                                        WidthRequest="70"
                                         CommandParameter="{Binding}" />
                             </VerticalStackLayout>
 

@@ -17,6 +17,10 @@ public partial class MainPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        _vm.UseGridFavorites =
+        Preferences.Get("UseGridFavorites", false);
+
         await _vm.LoadFavoritesAsync();
     }
 

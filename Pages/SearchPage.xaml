@@ -52,7 +52,7 @@
                 <Label Text="Country"
                     IsVisible="{OnPlatform Android=True, WinUI=False}" />
                 <Picker Title="Country"
-                    WidthRequest="{OnPlatform Android=70, WinUI=100}"
+                    WidthRequest="{OnPlatform Android=70, WinUI=200}"
                     ItemsSource="{Binding Countries}"
                     SelectedItem="{Binding SelectedCountry}" />
             </VerticalStackLayout>

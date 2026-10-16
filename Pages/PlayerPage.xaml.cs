@@ -147,6 +147,12 @@ public partial class PlayerPage : ContentPage
         });
     }
 
+    /// Clears any current playback status message.
+    private void ClearStatus()
+    {
+        ShowStatus(string.Empty);
+    }
+
     // Error event from AudioService
     private void OnPlaybackError(object? sender, EventArgs e)
     {
@@ -190,6 +196,8 @@ public partial class PlayerPage : ContentPage
     // Normalization toggle
     private void OnNormalizeClicked(object sender, EventArgs e)
     {
+        ClearStatus();
+
         _normalizeEnabled = !_normalizeEnabled;
 
         NormalizeButton.Text = _normalizeEnabled

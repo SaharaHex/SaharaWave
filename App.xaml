@@ -14,6 +14,7 @@
             <converters:StringNotEmptyConverter x:Key="StringNotEmptyConverter" />
             <converters:FaviconFallbackConverter x:Key="FaviconFallbackConverter" />
             <converters:BoolToStatusConverter x:Key="BoolToStatusConverter" />
+            <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

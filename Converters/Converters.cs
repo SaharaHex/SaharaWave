@@ -94,4 +94,44 @@ namespace SaharaWave.Converters
             throw new NotImplementedException();
         }
     }
+
+    /// <summary>
+    /// Inverts a boolean value.
+    ///
+    /// Returns:
+    ///     true  → false
+    ///     false → true
+    ///
+    /// This is used by XAML bindings such as:
+    ///     IsVisible="{Binding UseGridFavorites,
+    ///                 Converter={StaticResource InverseBoolConverter}}"
+    ///
+    /// allowing one control to be shown while another is hidden.
+    /// </summary>
+    public class InverseBoolConverter : IValueConverter
+    {
+        /// <summary>
+        /// Inverts the incoming boolean value.
+        /// </summary>
+        public object Convert(
+            object value,
+            Type targetType,
+            object parameter,
+            CultureInfo culture)
+        {
+            return !(value as bool? ?? false);
+        }
+
+        /// <summary>
+        /// Inverts the incoming boolean value when converting back.
+        /// </summary>
+        public object ConvertBack(
+            object value,
+            Type targetType,
+            object parameter,
+            CultureInfo culture)
+        {
+            return !(value as bool? ?? false);
+        }
+    }
 }

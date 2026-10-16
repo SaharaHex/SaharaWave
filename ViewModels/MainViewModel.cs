@@ -12,6 +12,12 @@ public class MainViewModel : BaseViewModel
     // Service that communicates with the RadioBrowser API to fetch station data
     private readonly RadioBrowserService _radioService = new();
 
+    // Stores the user's preferred favourites layout.
+    private bool _useGridFavorites;
+
+    // Convenience property for the standard list layout.
+    public bool UseListFavorites => !UseGridFavorites;
+
     // Observable list of fully-loaded favourite stations, bound to the UI
     public ObservableCollection<RadioStation> FavoriteStations { get; } = new();
 
@@ -38,6 +44,8 @@ public class MainViewModel : BaseViewModel
             return;
         }
 
+        var loadedStations = new List<RadioStation>();
+
         // Resolve each UUID into a full station model
         foreach (var id in favIds)
         {
@@ -45,11 +53,40 @@ public class MainViewModel : BaseViewModel
 
             // Only add stations that successfully resolved
             if (station != null)
-                FavoriteStations.Add(station);
+                loadedStations.Add(station);
+        }
+
+        // Sort alphabetically by station name
+        foreach (var station in loadedStations
+                     .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            FavoriteStations.Add(station);
         }
 
         // Notify UI that the header text may have changed
         OnPropertyChanged(nameof(FavoriteHeaderText));
+    }
+
+    /// <summary>
+    /// Gets or sets whether favourite stations should be
+    /// displayed using the compact grid view.
+    /// </summary>
+    public bool UseGridFavorites
+    {
+        get => _useGridFavorites;
+        set
+        {
+            if (_useGridFavorites == value)
+                return;
+
+            _useGridFavorites = value;
+
+            // Save immediately
+            Preferences.Set("UseGridFavorites", value);
+
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(UseListFavorites));
+        }
     }
 }
 

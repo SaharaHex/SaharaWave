@@ -101,6 +101,21 @@
                         Clicked="OnExportCountriesClicked" />-->
             </HorizontalStackLayout>
 
+            <BoxView HeightRequest="1"
+                     BackgroundColor="#CCCCCC"
+                     HorizontalOptions="Fill"
+                     Margin="0,10,0,0" />
+
+            <Label Text="Set Layout (Home Page)"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   Margin="0,10,0,5"
+                   HorizontalOptions="Center" />
+
+            <HorizontalStackLayout>
+                <Label Text="Have Grid Layout for Favourite :" VerticalOptions="Center" />
+                <Switch IsToggled="{Binding UseGridFavorites}" />
+            </HorizontalStackLayout>
 
             <BoxView HeightRequest="1"
                      BackgroundColor="#CCCCCC"
@@ -243,7 +258,7 @@
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout>
-                        <Label Text="“UAE” →  ✖ not recognised" FontSize="16" />
+                        <Label Text="“UAE” → ✖️ not recognised" FontSize="16" />
                     </HorizontalStackLayout>
 
                     <HorizontalStackLayout>
