@@ -14,6 +14,7 @@ public partial class PlayerPage : ContentPage
     private readonly AudioService _audio;
 
     private bool _isPaused = false;
+    private bool _isClosing = false;
     private bool _normalizeEnabled = true;
     private string _currentStreamUrl;
 
@@ -32,6 +33,9 @@ public partial class PlayerPage : ContentPage
         // Subscribe to audio events
         _audio.PlaybackError += OnPlaybackError;
         _audio.PlaybackEnded += OnPlaybackEnded;
+
+        // Network connectivity monitoring
+        Connectivity.Current.ConnectivityChanged += OnConnectivityChanged;
 
         StationName.Text = station.Name ?? "Now Playing";
 
@@ -134,6 +138,13 @@ public partial class PlayerPage : ContentPage
     {
         base.OnDisappearing();
 
+        _isClosing = true;
+
+        // Unsubscribe events
+        Connectivity.Current.ConnectivityChanged -= OnConnectivityChanged;
+        _audio.PlaybackError -= OnPlaybackError;
+        _audio.PlaybackEnded -= OnPlaybackEnded;
+
         try
         {
             _silenceTimer?.Stop();
@@ -198,6 +209,37 @@ public partial class PlayerPage : ContentPage
         }
     }
 
+    /// <summary>
+    /// Called whenever the device's internet connectivity changes.
+    /// Automatically attempts to reconnect when internet access returns.
+    /// </summary>
+    private void OnConnectivityChanged( object? sender, ConnectivityChangedEventArgs e)
+    {
+        if (_isClosing)
+            return;
+
+        if (e.NetworkAccess != NetworkAccess.Internet)
+        {
+            ShowStatus(
+                "📡 Internet connection lost. Waiting for connection...");
+            return;
+        }
+
+        if (_audio.IsPlaying)
+        {
+            ClearStatus();
+            return;
+        }
+
+        ShowStatus(
+            "📶 Internet connection restored. Reconnecting...");
+
+        _audio.Stop();
+        _audio.Play(_currentStreamUrl);
+
+        ClearStatus();
+    }
+
     // Normalization toggle
     private void OnNormalizeClicked(object sender, EventArgs e)
     {
@@ -209,6 +251,7 @@ public partial class PlayerPage : ContentPage
             ? "Normalization: ON"
             : "Normalization: OFF";
 
+        _audio.Stop();
         _audio.SetNormalization(_normalizeEnabled);
         _audio.Play(_currentStreamUrl);
     }
