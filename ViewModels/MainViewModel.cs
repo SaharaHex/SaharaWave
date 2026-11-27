@@ -24,6 +24,13 @@ public class MainViewModel : BaseViewModel
     public string FavoriteHeaderText =>
     FavoriteStations.Count == 0 ? "No Favourite Stations" : "Your Favourite Stations";
 
+    // Page loading message 
+    private bool _isLoading;
+    public bool IsLoading
+    {
+        get => _isLoading;
+        set => SetProperty(ref _isLoading, value);
+    }
 
     /// <summary>
     /// Loads the user's favourite stations by resolving each stored UUID

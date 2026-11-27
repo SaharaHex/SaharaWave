@@ -21,7 +21,18 @@ public partial class MainPage : ContentPage
         _vm.UseGridFavorites =
         Preferences.Get("UseGridFavorites", false);
 
-        await _vm.LoadFavoritesAsync();
+        _vm.IsLoading = true;
+
+        try
+        {
+            await _vm.LoadFavoritesAsync();
+        }
+        finally
+        {
+            _vm.IsLoading = false;
+        }
+
+        
     }
 
     // Play/Run Station on PlayerPage
@@ -39,5 +50,12 @@ public partial class MainPage : ContentPage
     {
         await Shell.Current.GoToAsync("SearchPage");
     }
+
+    // Page loading message
+    public bool ShowListFavorites =>
+        !_vm.IsLoading && !_vm.UseGridFavorites;
+
+    public bool ShowGridFavorites =>
+        !_vm.IsLoading && _vm.UseGridFavorites;
 
 }

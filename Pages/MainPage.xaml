@@ -7,124 +7,150 @@
     <ContentPage.BindingContext>
         <vm:MainViewModel />
     </ContentPage.BindingContext>
+    
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="30,0" Spacing="25">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="30,0" Spacing="25">
+                <Label Text="SaharaWave"
+                       Style="{StaticResource Headline}"
+                       SemanticProperties.HeadingLevel="Level1"
+                       TextColor="{StaticResource SaharaGold}" />
 
-            <Label Text="SaharaWave"
-                   Style="{StaticResource Headline}"
-                   SemanticProperties.HeadingLevel="Level1"
-                   TextColor="{StaticResource SaharaGold}" />
+                <Label
+                    Text="Search for a Radio station and listen to it"
+                    FontSize="14"
+                    FontAttributes="Italic"
+                    Style="{StaticResource SubHeadline}"
+                    SemanticProperties.HeadingLevel="Level2" />
 
-            <Label
-                Text="Search for a Radio station and listen to it"
-                FontSize="14"
-                FontAttributes="Italic"
-                Style="{StaticResource SubHeadline}"
-                SemanticProperties.HeadingLevel="Level2" />
+                <Button
+                    Text="🔍 Search Stations"
+                    FontSize="16"
+                    CornerRadius="8"
+                    Padding="12,6"
+                    BackgroundColor="{AppThemeBinding Light=#007AFF, Dark=#4DA3FF}"
+                    TextColor="White"
+                    Clicked="OnSearchClicked" />
 
-            <Button
-                Text="🔍 Search Stations"
-                FontSize="16"
-                CornerRadius="8"
-                Padding="12,6"
-                BackgroundColor="{AppThemeBinding Light=#007AFF, Dark=#4DA3FF}"
-                TextColor="White"
-                Clicked="OnSearchClicked" />
+                <Label Text="{Binding FavoriteHeaderText}"
+                   Style="{StaticResource SubHeadline}"
+                   SemanticProperties.HeadingLevel="Level2" />
 
-            <Label Text="{Binding FavoriteHeaderText}"
-               Style="{StaticResource SubHeadline}"
-               SemanticProperties.HeadingLevel="Level2" />
 
-            <CollectionView ItemsSource="{Binding FavoriteStations}"
-                            IsVisible="{Binding UseGridFavorites, Converter={StaticResource InverseBoolConverter}}">
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
+                <CollectionView ItemsSource="{Binding FavoriteStations}"
+                                IsVisible="{Binding UseGridFavorites, Converter={StaticResource InverseBoolConverter}}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
 
-                        <Border
-                            Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight},
-                                                    Dark={StaticResource CardStrokeDark}}"
-                            StrokeThickness="1"
-                            Padding="10"
-                            Margin="0,10"
-                            Background="{AppThemeBinding Light={StaticResource CardBackgroundLight},
-                                                        Dark={StaticResource CardBackgroundDark}}"
-                            StrokeShape="RoundRectangle 8">
+                            <Border
+                                Stroke="{AppThemeBinding Light={StaticResource CardStrokeLight},
+                                                        Dark={StaticResource CardStrokeDark}}"
+                                StrokeThickness="1"
+                                Padding="10"
+                                Margin="0,10"
+                                Background="{AppThemeBinding Light={StaticResource CardBackgroundLight},
+                                                            Dark={StaticResource CardBackgroundDark}}"
+                                StrokeShape="RoundRectangle 8">
 
-                            <VerticalStackLayout>
-                                <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-                                    <Image Source="{Binding Favicon, Converter={StaticResource FaviconFallbackConverter}}"
-                                        WidthRequest="24"
-                                        HeightRequest="24"
-                                        Aspect="AspectFit" />
+                                <VerticalStackLayout>
+                                    <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                                        <Image Source="{Binding Favicon, Converter={StaticResource FaviconFallbackConverter}}"
+                                            WidthRequest="24"
+                                            HeightRequest="24"
+                                            Aspect="AspectFit" />
+
+                                        <Label Text="{Binding Name}"
+                                               FontSize="18"
+                                               FontAttributes="Bold"
+                                               Style="{StaticResource PrimaryTextStyle}" />
+                                    </HorizontalStackLayout>
+
+                                    <Label Text="{Binding Country}"
+                                           FontSize="14"
+                                           Style="{StaticResource SecondaryTextStyle}" />
+
+                                    <Button Text="Play"
+                                            Clicked="OnPlayClicked"
+                                            CommandParameter="{Binding}" />
+                                </VerticalStackLayout>
+
+                            </Border>
+
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <CollectionView ItemsSource="{Binding FavoriteStations}"
+                    IsVisible="{Binding UseGridFavorites}">
+
+                    <CollectionView.ItemsLayout>
+                        <GridItemsLayout Orientation="Vertical"
+                             Span="{OnPlatform Android=2, WinUI=3}" />
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+
+                            <Border
+                                Padding="10"
+                                Margin="5"
+                                StrokeShape="RoundRectangle 8">
+
+                                <VerticalStackLayout
+                                    Spacing="8"
+                                    HorizontalOptions="Center">
+
+                                    <Image Source="{Binding Favicon,
+                                           Converter={StaticResource FaviconFallbackConverter}}"
+                                           WidthRequest="48"
+                                           HeightRequest="48" />
 
                                     <Label Text="{Binding Name}"
-                                           FontSize="18"
+                                           HorizontalTextAlignment="Center"
                                            FontAttributes="Bold"
-                                           Style="{StaticResource PrimaryTextStyle}" />
-                                </HorizontalStackLayout>
+                                           FontSize="14"
+                                           MaxLines="2"
+                                           LineBreakMode="TailTruncation" />
 
-                                <Label Text="{Binding Country}"
-                                       FontSize="14"
-                                       Style="{StaticResource SecondaryTextStyle}" />
+                                    <Button Text="Play"
+                                            Clicked="OnPlayClicked"
+                                            WidthRequest="70"
+                                            CommandParameter="{Binding}" />
+                                </VerticalStackLayout>
 
-                                <Button Text="Play"
-                                        Clicked="OnPlayClicked"
-                                        CommandParameter="{Binding}" />
-                            </VerticalStackLayout>
+                            </Border>
 
-                        </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
 
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
 
-            <CollectionView ItemsSource="{Binding FavoriteStations}"
-                IsVisible="{Binding UseGridFavorites}">
+        <!-- Loading Overlay -->
+        <Grid
+            BackgroundColor="#80000000"
+            IsVisible="{Binding IsLoading}">
 
-                <CollectionView.ItemsLayout>
-                    <GridItemsLayout Orientation="Vertical"
-                         Span="{OnPlatform Android=2, WinUI=3}" />
-                </CollectionView.ItemsLayout>
+            <VerticalStackLayout
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Spacing="10">
 
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
+                <ActivityIndicator
+                    IsRunning="{Binding IsLoading}"
+                    Color="{StaticResource SaharaGold}"
+                    WidthRequest="50"
+                    HeightRequest="50"/>
 
-                        <Border
-                            Padding="10"
-                            Margin="5"
-                            StrokeShape="RoundRectangle 8">
+                <Label
+                    Text="Loading stations..."
+                    TextColor="White"
+                    HorizontalOptions="Center"/>
+            </VerticalStackLayout>
 
-                            <VerticalStackLayout
-                                Spacing="8"
-                                HorizontalOptions="Center">
-
-                                <Image Source="{Binding Favicon,
-                                       Converter={StaticResource FaviconFallbackConverter}}"
-                                       WidthRequest="48"
-                                       HeightRequest="48" />
-
-                                <Label Text="{Binding Name}"
-                                       HorizontalTextAlignment="Center"
-                                       FontAttributes="Bold"
-                                       FontSize="14"
-                                       MaxLines="2"
-                                       LineBreakMode="TailTruncation" />
-
-                                <Button Text="Play"
-                                        Clicked="OnPlayClicked"
-                                        WidthRequest="70"
-                                        CommandParameter="{Binding}" />
-                            </VerticalStackLayout>
-
-                        </Border>
-
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-        </VerticalStackLayout>
-    </ScrollView>
-
+        </Grid>
+    </Grid>
 </ContentPage>
     
