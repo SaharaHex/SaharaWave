@@ -20,6 +20,12 @@ Audio playback is powered by LibVLCSharp:
 
 This project provides an easy way to find, organize, and enjoy online radio stations from around the world.
 
+### Platform Support
+
+SaharaWave is available for Windows 11 and Android 16.
+
+To run SaharaWave on Windows, the .NET 10 Desktop Runtime must be installed.
+
 ## Recommended IDE Setup
 
 - [Visual Studio Insiders](https://visualstudio.microsoft.com/insiders/) + [Radio Browser API](https://api.radio-browser.info/) + [LibVLCSharp](https://docs.videolan.me/libvlcsharp/) 
