@@ -56,6 +56,7 @@ public class AudioService
     public void Play(string url)
     {
         Stop();
+        _player?.Dispose();
         _player = CreatePlayer();
 
         var media = new Media(_libVLC, url, FromType.FromLocation);
