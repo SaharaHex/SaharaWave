@@ -63,11 +63,18 @@ public class AudioService
         if (_normalizeEnabled)
         {
             media.AddOption(":audio-filter=normvol,compressor");
-            media.AddOption(":normvol-level=1.0");
-            media.AddOption(":compressor-ratio=3.0");
-            media.AddOption(":compressor-threshold=-12");
-            media.AddOption(":compressor-knee=4.0");
-            media.AddOption(":compressor-makeup=6.0");
+
+            // Normalization
+            media.AddOption(":normvol-level=2.0");
+
+            // Compressor
+            media.AddOption(":compressor-ratio=6.0");
+            media.AddOption(":compressor-threshold=-18");
+            media.AddOption(":compressor-knee=8.0");
+            media.AddOption(":compressor-makeup=12.0");
+            media.AddOption(":compressor-attack=25");
+            media.AddOption(":compressor-release=250");
+
             media.AddOption(":audio-replay-gain-mode=track");
         }
 

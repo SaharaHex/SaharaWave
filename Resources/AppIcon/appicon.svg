@@ -12,19 +12,4 @@
 
   <rect x="0" y="0" width="456" height="456" fill="url(#desertGradient)" />
 
-  <!-- Wave arc -->
-  <path d="M40 300 Q228 120 416 300"
-        stroke="#E2C290"
-        stroke-width="32"
-        fill="none"
-        stroke-linecap="round"/>
-
-  <!-- Text -->
-  <text x="50%" y="360"
-        font-family="Segoe UI, sans-serif"
-        font-size="64"
-        fill="#FFFFFF"
-        text-anchor="middle">
-    Sahara Wave
-  </text>
 </svg>

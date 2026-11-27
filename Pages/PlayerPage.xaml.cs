@@ -254,6 +254,10 @@ public partial class PlayerPage : ContentPage
         _audio.Stop();
         _audio.SetNormalization(_normalizeEnabled);
         _audio.Play(_currentStreamUrl);
+
+        // Playback restarted
+        _isPaused = false;
+        PlayPauseButton.Text = "Pause";
     }
 
     private async void OnBackClicked(object sender, EventArgs e)

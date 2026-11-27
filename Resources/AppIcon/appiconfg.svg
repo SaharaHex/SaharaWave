@@ -4,12 +4,14 @@
 
   <g transform="scale(0.70) translate(95,80)">
 
+    <!-- Wave arc -->
     <path d="M40 300 Q228 120 416 300"
           stroke="#E2C290"
           stroke-width="32"
           fill="none"
           stroke-linecap="round"/>
 
+    <!-- Text -->
     <text x="50%" y="360"
           font-family="Segoe UI, sans-serif"
           font-size="64"
