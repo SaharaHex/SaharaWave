@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SaharaWave.ViewModels"
+             x:Class="SaharaWave.Pages.AboutPage"
+             Title="About">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <VerticalStackLayout Padding="20" Spacing="16">
+
+                <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                    <Image Source="saharawave.png"
+                       WidthRequest="80"
+                       HeightRequest="80"
+                       Aspect="AspectFit" />
+
+                    <Label Text="About"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Label Text="This app uses the Radio Browser API to help you quickly find and listen to radio stations from around the world."
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <Label Text="API: https://api.radio-browser.info/"
+               FontSize="14"
+               TextColor="#888" />
+
+                <Label Text="Audio playback runs on LibVLCSharp, the same engine behind VLC Media Player."
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <Label Text="LibVLCSharp: https://docs.videolan.me/libvlcsharp/"
+               FontSize="14"
+               TextColor="#888" />
+
+                <Label Text="Explore more SaharaHex creations at:"
+               FontSize="14" />
+
+                <Label Text="https://saharahex.uk/"
+               FontSize="14"
+               TextColor="#6A4FFF"
+               FontAttributes="Bold" />
+
+                <Label Text="SaharaWave (v1.0.1)"
+               FontSize="14" />
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="1"
+                     BackgroundColor="#CCCCCC"
+                     HorizontalOptions="Fill"
+                     Margin="0,10,0,0" />
+
+            <VerticalStackLayout Padding="20" Spacing="16">
+
+                <Label Text="⚠️ Station Search Limitations"
+                FontSize="22"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+                <Label Text="SaharaWave retrieves up to 30,000 stations, split into three batches during a search."
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <Label Text="To improve search results, SaharaWave performs a broader API search and then applies additional filtering locally. Search terms are split into individual words, and stations are matched when all search words appear anywhere in the station name, regardless of order or position."
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <Label Text="Examples (United Kingdom)"
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <VerticalStackLayout Spacing="6">
+
+                    <HorizontalStackLayout>
+                        <Label Text="“5 Live” → ✔️ finds stations" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“Radio 5” → ✔️ finds stations" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“BBC” →  ✔️ finds stations" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“BBC Radio” → ✔️ finds stations" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“BBC Radio 5 Live” → ✔️ finds stations" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+
+                <Label Text="Search is not case-sensitive, so uppercase and lowercase searches produce the same results."
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="🌍 Custom Country Entries"
+                FontSize="22"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+                <Label Text="SaharaWave allows additional countries to be added to the available country filter list. Custom countries are validated against the official Radio Browser country database before they can be added. Only country names that exist in the Radio Browser country list are accepted."
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="Examples"
+               FontSize="14"
+               LineBreakMode="WordWrap" />
+
+                <VerticalStackLayout Spacing="6">
+
+                    <HorizontalStackLayout>
+                        <Label Text="“Netherlands” → ✖️ not recognised" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“The Netherlands” → ✔️ accepted" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“UAE” → ✖️ not recognised" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="“The United Arab Emirates” → ✔️ accepted" FontSize="16" />
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+
+                <Label Text="The validation list is generated from:"
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="de1.api.radio-browser.info/json/countries" FontSize="14"  TextColor="#888"/>
+
+                <Label Text="⚠️ The country list is not updated automatically while using the application. New countries, name changes, or corrections added to Radio Browser after a SaharaWave release may not be recognised until a newer version of the application is published."
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="ℹ️ API Mirror Fallback"
+                FontSize="22"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+                <Label Text="SaharaWave connects to the Radio Browser network through multiple mirrors. If one mirror is offline or slow, the app automatically moves on to the next one until a working server responds."
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="Mirrors used:"
+                FontSize="14"
+                LineBreakMode="WordWrap" />
+
+                <VerticalStackLayout Spacing="6">
+
+                    <HorizontalStackLayout>
+                        <Label Text="de1.api.radio-browser.info" FontSize="14"  TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="nl1.api.radio-browser.info" FontSize="14" TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="fr1.api.radio-browser.info" FontSize="14" TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="uk1.api.radio-browser.info" FontSize="14" TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="us1.api.radio-browser.info" FontSize="14" TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="ca1.api.radio-browser.info" FontSize="14" TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="at1.api.radio-browser.info" FontSize="14" TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="ch1.api.radio-browser.info" FontSize="14" TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout>
+                        <Label Text="api.radio-browser.info " FontSize="14" TextColor="#888"/>
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="1"
+                     BackgroundColor="#CCCCCC"
+                     HorizontalOptions="Fill"
+                     Margin="0,10,0,0" />
+
+            <VerticalStackLayout Padding="20" Spacing="16">
+
+                <Label Text="⚖️ Disclaimer"
+                FontSize="22"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+                <Label Text="SaharaWave is a free hobby project created for learning, experimentation, and personal interest."
+                FontSize="12"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="This application is provided 'as is', without warranties or guarantees of any kind, whether expressed or implied. While reasonable efforts have been made to ensure the accuracy and reliability of the application, the developer makes no representations regarding its availability, performance, accuracy, completeness, or suitability for any purpose."
+                FontSize="12"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="By using this application, you acknowledge that you do so entirely at your own risk. The developer shall not be held liable for any direct, indirect, incidental, consequential, or other damages, data loss, service interruptions, inaccuracies, or losses arising from the use or misuse of this application."
+                FontSize="12"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="SaharaWave relies on third-party radio station directories and streaming services. Station availability, stream quality, metadata, and content are controlled by their respective providers and may change or become unavailable without notice."
+                FontSize="12"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="🛡️ Privacy"
+                FontSize="22"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+                <Label Text="SaharaWave does not collect, store, transmit, sell, or share personal information with the developer. Any station searches and stream requests are sent directly to the relevant third-party services required for the application's functionality."
+                FontSize="12"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="🌐 Source Available (Personal Use Licence)"
+                FontSize="22"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+                <Label Text="The source code for SaharaWave is publicly available on GitHub for educational, personal, and non-commercial use, subject to the project's license terms."
+                FontSize="12"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="https://github.com/SaharaHex/SaharaWave" FontSize="12" TextColor="#888" LineBreakMode="WordWrap"/>
+
+                <Label Text="📜 Distribution"
+                FontSize="22"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+
+                <Label Text="SaharaWave is provided free of charge. The application may be freely downloaded and used for personal purposes, but must not be sold, relicensed, or redistributed for commercial gain without permission from the developer."
+                FontSize="12"
+                LineBreakMode="WordWrap" />
+
+                <Label Text="© 2026 SaharaHex"
+                FontSize="12"
+                LineBreakMode="WordWrap" />
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="1"
+                     BackgroundColor="#CCCCCC"
+                     HorizontalOptions="Fill"
+                     Margin="0,10,0,0" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

@@ -32,6 +32,18 @@
                 </ShellContent.Icon>
         </ShellContent>
 
+        <ShellContent
+            Title="About"
+            ContentTemplate="{DataTemplate local:AboutPage}"
+            Route="AboutPage">
+            <ShellContent.Icon>
+                <FontImageSource
+                        Glyph="&#xE88F;"
+                        FontFamily="MaterialIcons"
+                        Size="24" />
+            </ShellContent.Icon>
+        </ShellContent>
+
     </TabBar>
 
 </Shell>
